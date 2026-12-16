@@ -1,0 +1,22 @@
+[
+ {"type": "payment", "employee_id": "E001", "employee_name": "陳志明", "pay_item": "BONUS", "amount": "30,000",
+  "pay_month": "2026-12", "description": "陳志明 12 月年終獎金", "source": "陳志明（E001）12 月發放年終獎金 30,000 元。"},
+ {"type": "leave", "employee_id": "E006", "employee_name": "王怡君", "date": "2026-12-24", "leave_type": "personal",
+  "days": "1", "description": "王怡君 12/24 事假一天", "source": "王怡君（E006）12/24 請事假一天。"},
+ {"type": "employee_change", "change": "termination", "employee_id": "E004", "employee_name": "張淑芬",
+  "termination_date": "2026-12-31", "termination_reason": "個人生涯規劃", "description": "張淑芬 12/31 離職",
+  "source": "張淑芬（E004）12/31 離職，原因：個人生涯規劃。"},
+ {"type": "payment", "employee_id": "E003", "employee_name": "黃建宏", "pay_item": "BACK_PAY", "amount": "-5,000",
+  "pay_month": "2026-12", "relates_to": "2026-11", "description": "黃建宏扣回 11 月多發補發（員工已同意）",
+  "source": "黃建宏（E003）11 月補發多發咗，12 月扣回 5,000 元（員工已同意）。"},
+ {"type": "leave_correction", "employee_id": "E002", "employee_name": "林雅婷", "date": "2026-11-20",
+  "leave_type": "sick", "old_days": "0", "new_days": "1", "description": "林雅婷 11/20 病假漏報（前期更正）",
+  "source": "林雅婷（E002）11/20 病假一天，11 月漏報，請更正。"},
+ {"type": "config_change", "employee_id": "E005", "employee_name": "李冠廷", "description": "李冠廷 12/28 加班 3 小時",
+  "source": "李冠廷（E005）12/28 加班 3 小時。", "needs_human": "加班／津貼要人手輸入加班表或津貼表"},
+ {"type": "payment", "employee_id": null, "employee_name": "陳大文", "pay_item": "BONUS", "amount": "8,000",
+  "pay_month": "2026-12", "description": "陳大文 12 月績效獎金", "source": "陳大文 12 月發績效獎金 8,000 元。"},
+ {"type": "leave", "employee_id": "E007", "employee_name": "吳承恩", "date": "2026-12-29", "leave_type": null,
+  "days": "1", "description": "吳承恩 12/29 特休", "source": "吳承恩（E007）12/29 請特休一天。",
+  "needs_human": "特休：系統只計事假、病假"}
+]

@@ -1,0 +1,656 @@
+{
+  "note": "台灣勞保、就保、職災保險、積欠工資墊償基金、勞工退休金法定費率同分級表（所有客戶共用）。每個表按 effective_from 生效；每月用該月 1 日生效嘅表。分級表：月薪資總額 <= 某級金額就用嗰級（最高一級以上用最高一級）。",
+  "days_basis": 30,
+  "premium_rounding": {
+    "cut_decimal_places": 4,
+    "method": "ROUND_HALF_UP",
+    "decimal_places": 0,
+    "minimum_if_positive": "1",
+    "note": "每項保費：投保薪資 × 費率 × 負擔比例 × 日數 ÷ 30，小數第 5 位以下捨去，再四捨五入到元；大於 0 而少過 1 元當 1 元。來源：https://www.bli.gov.tw/0014162.html （保費計算說明 116 年 1 月起 https://www.bli.gov.tw/files/26663 ）"
+  },
+  "labor_insurance": [
+    {
+      "effective_from": "2026-01-01",
+      "ordinary_rate": "0.115",
+      "employment_rate": "0.01",
+      "employee_share": "0.2",
+      "employer_share": "0.7",
+      "grades": [
+        "29500",
+        "30300",
+        "31800",
+        "33300",
+        "34800",
+        "36300",
+        "38200",
+        "40100",
+        "42000",
+        "43900",
+        "45800"
+      ],
+      "source": "勞工保險投保薪資分級表（115年1月1日施行）https://www.bli.gov.tw/0103175.html （官方表第 2 級下限誤印 28,801，應為 29,501）；費率 11.5%（114年1月1日起）https://www.bli.gov.tw/0014162.html"
+    },
+    {
+      "effective_from": "2027-01-01",
+      "ordinary_rate": "0.12",
+      "employment_rate": "0.01",
+      "employee_share": "0.2",
+      "employer_share": "0.7",
+      "grades": [
+        "30900",
+        "31800",
+        "33300",
+        "34800",
+        "36300",
+        "38200",
+        "40100",
+        "42000",
+        "43900",
+        "45800"
+      ],
+      "source": "勞工保險投保薪資分級表（116年1月1日施行）https://www.bli.gov.tw/0103175.html ；保險費分擔金額表（116年1月1日起，費率 12%）https://www.bli.gov.tw/0103211.html ；最低工資 30,900 https://www.bli.gov.tw/0110350.html"
+    }
+  ],
+  "occupational_insurance": {
+    "grades": [
+      {
+        "effective_from": "2026-01-01",
+        "grades": [
+          "29500",
+          "30300",
+          "31800",
+          "33300",
+          "34800",
+          "36300",
+          "38200",
+          "40100",
+          "42000",
+          "43900",
+          "45800",
+          "48200",
+          "50600",
+          "53000",
+          "55400",
+          "57800",
+          "60800",
+          "63800",
+          "66800",
+          "69800",
+          "72800"
+        ],
+        "source": "勞工職業災害保險投保薪資分級表（115年1月1日施行）https://www.bli.gov.tw/Files/25664"
+      },
+      {
+        "effective_from": "2027-01-01",
+        "grades": [
+          "30900",
+          "31800",
+          "33300",
+          "34800",
+          "36300",
+          "38200",
+          "40100",
+          "42000",
+          "43900",
+          "45800",
+          "48200",
+          "50600",
+          "53000",
+          "55400",
+          "57800",
+          "60800",
+          "63800",
+          "66800",
+          "69800",
+          "72800"
+        ],
+        "source": "勞工職業災害保險投保薪資分級表（116年1月1日施行）https://www.bli.gov.tw/Files/26685"
+      }
+    ],
+    "industry_rates": [
+      {
+        "effective_from": "2025-01-01",
+        "industries": [
+          {
+            "code": "1",
+            "category": "農、林、漁、牧業",
+            "name": "農、林、牧業",
+            "industry_rate_percent": "0.18",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "2",
+            "category": "農、林、漁、牧業",
+            "name": "漁業",
+            "industry_rate_percent": "0.14",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "3",
+            "category": "礦業及土石採取業",
+            "name": "石油及天然氣礦業、砂、石採取及其他礦業",
+            "industry_rate_percent": "0.89",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "4",
+            "category": "製造業",
+            "name": "食品及飼品、飲料及菸草製造業",
+            "industry_rate_percent": "0.15",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "5",
+            "category": "製造業",
+            "name": "紡織業（紡織品製造業除外）",
+            "industry_rate_percent": "0.14",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "6",
+            "category": "製造業",
+            "name": "紡織品製造業",
+            "industry_rate_percent": "0.10",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "7",
+            "category": "製造業",
+            "name": "成衣及服飾品製造業",
+            "industry_rate_percent": "0.08",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "8",
+            "category": "製造業",
+            "name": "皮革、毛皮及其製品製造業",
+            "industry_rate_percent": "0.13",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "9",
+            "category": "製造業",
+            "name": "木竹製品及家具製造業",
+            "industry_rate_percent": "0.36",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "10",
+            "category": "製造業",
+            "name": "紙漿、紙及紙製品製造業",
+            "industry_rate_percent": "0.32",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "11",
+            "category": "製造業",
+            "name": "印刷及資料儲存媒體複製業",
+            "industry_rate_percent": "0.14",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "12",
+            "category": "製造業",
+            "name": "石油及煤製品、化學材料及肥料、其他化學製品、藥品及醫用化學製品製造業",
+            "industry_rate_percent": "0.15",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "13",
+            "category": "製造業",
+            "name": "橡膠製品、塑膠製品製造業",
+            "industry_rate_percent": "0.19",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "14",
+            "category": "製造業",
+            "name": "非金屬礦物製品製造業",
+            "industry_rate_percent": "0.33",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "15",
+            "category": "製造業",
+            "name": "基本金屬製造業",
+            "industry_rate_percent": "0.36",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "16",
+            "category": "製造業",
+            "name": "金屬製品製造業（金屬刀具、手工具及模具、金屬容器製造業除外）",
+            "industry_rate_percent": "0.27",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "17",
+            "category": "製造業",
+            "name": "金屬刀具、手工具及模具、金屬容器製造業",
+            "industry_rate_percent": "0.20",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "18",
+            "category": "製造業",
+            "name": "電子零組件、電腦、電子產品及光學製品、電力設備及配備製造業",
+            "industry_rate_percent": "0.05",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "19",
+            "category": "製造業",
+            "name": "機械設備製造業、產業用機械設備維修及安裝業",
+            "industry_rate_percent": "0.19",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "20",
+            "category": "製造業",
+            "name": "汽車及其零件、其他運輸工具及其零件製造業",
+            "industry_rate_percent": "0.19",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "21",
+            "category": "製造業",
+            "name": "其他製造業",
+            "industry_rate_percent": "0.13",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "22",
+            "category": "電力及燃氣供應業",
+            "name": "電力及燃氣供應業",
+            "industry_rate_percent": "0.21",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "23",
+            "category": "用水供應及污染整治業",
+            "name": "廢水及污水處理業、廢棄物清除、處理及資源物回收處理業、污染整治業",
+            "industry_rate_percent": "0.32",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "24",
+            "category": "用水供應及污染整治業",
+            "name": "用水供應業",
+            "industry_rate_percent": "0.18",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "25",
+            "category": "營建工程業",
+            "name": "建築工程業",
+            "industry_rate_percent": "0.50",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "26",
+            "category": "營建工程業",
+            "name": "土木工程業",
+            "industry_rate_percent": "0.30",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "27",
+            "category": "營建工程業",
+            "name": "庭園景觀工程業",
+            "industry_rate_percent": "0.38",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "28",
+            "category": "營建工程業",
+            "name": "專門營造業（庭園景觀工程業；機電、管道及其他建築設備安裝業除外）",
+            "industry_rate_percent": "0.46",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "29",
+            "category": "營建工程業",
+            "name": "機電、管道及其他建築設備安裝業",
+            "industry_rate_percent": "0.37",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "30",
+            "category": "批發及零售業",
+            "name": "批發業",
+            "industry_rate_percent": "0.12",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "31",
+            "category": "批發及零售業",
+            "name": "零售業",
+            "industry_rate_percent": "0.10",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "32",
+            "category": "運輸及倉儲業",
+            "name": "陸上運輸業",
+            "industry_rate_percent": "0.32",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "33",
+            "category": "運輸及倉儲業",
+            "name": "水上運輸業",
+            "industry_rate_percent": "0.80",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "34",
+            "category": "運輸及倉儲業",
+            "name": "航空運輸業",
+            "industry_rate_percent": "0.14",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "35",
+            "category": "運輸及倉儲業",
+            "name": "報關業及船務代理業",
+            "industry_rate_percent": "0.10",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "36",
+            "category": "運輸及倉儲業",
+            "name": "運輸輔助業（報關業及船務代理業、陸上運輸輔助業除外）、倉儲業",
+            "industry_rate_percent": "0.16",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "37",
+            "category": "運輸及倉儲業",
+            "name": "陸上運輸輔助業",
+            "industry_rate_percent": "0.14",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "38",
+            "category": "運輸及倉儲業",
+            "name": "郵政及遞送服務業",
+            "industry_rate_percent": "0.13",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "39",
+            "category": "住宿及餐飲業",
+            "name": "住宿業、餐飲業",
+            "industry_rate_percent": "0.12",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "40",
+            "category": "出版影音及資通訊業",
+            "name": "出版業、影片及電視節目業、聲音錄製及音樂發行業、廣播、電視節目編排及傳播業",
+            "industry_rate_percent": "0.06",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "41",
+            "category": "出版影音及資通訊業",
+            "name": "電信業",
+            "industry_rate_percent": "0.06",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "42",
+            "category": "出版影音及資通訊業",
+            "name": "電腦程式設計、諮詢及相關服務業、資訊服務業",
+            "industry_rate_percent": "0.05",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "43",
+            "category": "金融及保險業",
+            "name": "金融服務業、保險業、證券期貨及金融輔助業",
+            "industry_rate_percent": "0.05",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "44",
+            "category": "不動產業",
+            "name": "不動產開發業、不動產經營及相關服務業",
+            "industry_rate_percent": "0.09",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "45",
+            "category": "專業、科學及技術服務業",
+            "name": "法律及會計服務業、企業總管理機構及管理顧問業、建築、工程服務及技術檢測、分析服務業、廣告業及市場研究業、專門設計業、獸醫業、其他專業、科學及技術服務業",
+            "industry_rate_percent": "0.08",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "46",
+            "category": "專業、科學及技術服務業",
+            "name": "研究發展服務業",
+            "industry_rate_percent": "0.06",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "47",
+            "category": "支援服務業",
+            "name": "旅行及其他相關服務業",
+            "industry_rate_percent": "0.07",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "48",
+            "category": "支援服務業",
+            "name": "租賃業、人力仲介及供應業、保全及偵探業、建築物及綠化服務業、行政支援服務業",
+            "industry_rate_percent": "0.18",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "49",
+            "category": "公共行政及國防；強制性社會安全",
+            "name": "公共行政及國防、強制性社會安全、國際組織及外國機構",
+            "industry_rate_percent": "0.12",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "50",
+            "category": "教育業",
+            "name": "教育業",
+            "industry_rate_percent": "0.05",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "51",
+            "category": "醫療保健及社會工作服務業",
+            "name": "醫療保健業、居住型照顧服務業、其他社會工作服務業",
+            "industry_rate_percent": "0.05",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "52",
+            "category": "藝術、娛樂及休閒服務業",
+            "name": "創作及藝術表演業、圖書館、檔案保存、博物館及類似機構、博弈業、運動、娛樂及休閒服務業",
+            "industry_rate_percent": "0.09",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "53",
+            "category": "其他服務業",
+            "name": "宗教、職業及類似組織",
+            "industry_rate_percent": "0.07",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "54",
+            "category": "其他服務業",
+            "name": "個人及家庭用品維修業",
+            "industry_rate_percent": "0.18",
+            "commute_rate_percent": "0.07"
+          },
+          {
+            "code": "55",
+            "category": "其他服務業",
+            "name": "未分類其他服務業",
+            "industry_rate_percent": "0.12",
+            "commute_rate_percent": "0.07"
+          }
+        ],
+        "source": "勞工職業災害保險適用行業別及費率表（114年1月1日起適用）https://www.bli.gov.tw/0107174.html"
+      }
+    ]
+  },
+  "wage_arrears_fund": [
+    {
+      "effective_from": "2026-01-01",
+      "rate": "0.00025",
+      "source": "積欠工資墊償基金提繳及墊償管理辦法第 3 條 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0030005 ；勞保局 https://www.bli.gov.tw/0015121.html"
+    }
+  ],
+  "pension": [
+    {
+      "effective_from": "2026-01-01",
+      "employer_rate": "0.06",
+      "voluntary_max_rate": "0.06",
+      "grades": [
+        "1500",
+        "3000",
+        "4500",
+        "6000",
+        "7500",
+        "8700",
+        "9900",
+        "11100",
+        "12540",
+        "13500",
+        "15840",
+        "16500",
+        "17280",
+        "17880",
+        "19047",
+        "20008",
+        "21009",
+        "22000",
+        "23100",
+        "24000",
+        "25250",
+        "26400",
+        "27600",
+        "28590",
+        "29500",
+        "30300",
+        "31800",
+        "33300",
+        "34800",
+        "36300",
+        "38200",
+        "40100",
+        "42000",
+        "43900",
+        "45800",
+        "48200",
+        "50600",
+        "53000",
+        "55400",
+        "57800",
+        "60800",
+        "63800",
+        "66800",
+        "69800",
+        "72800",
+        "76500",
+        "80200",
+        "83900",
+        "87600",
+        "92100",
+        "96600",
+        "101100",
+        "105600",
+        "110100",
+        "115500",
+        "120900",
+        "126300",
+        "131700",
+        "137100",
+        "142500",
+        "147900",
+        "150000"
+      ],
+      "source": "勞工退休金月提繳分級表（115年1月1日生效）https://www.bli.gov.tw/0101077.html ；勞工退休金條例第 14 條 https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030020&flno=14"
+    },
+    {
+      "effective_from": "2027-01-01",
+      "employer_rate": "0.06",
+      "voluntary_max_rate": "0.06",
+      "grades": [
+        "1500",
+        "3000",
+        "4500",
+        "6000",
+        "7500",
+        "8700",
+        "9900",
+        "11100",
+        "12540",
+        "13500",
+        "15840",
+        "16500",
+        "17280",
+        "17880",
+        "19047",
+        "20008",
+        "21009",
+        "22000",
+        "23100",
+        "24000",
+        "25250",
+        "26400",
+        "27600",
+        "28590",
+        "29500",
+        "30900",
+        "31800",
+        "33300",
+        "34800",
+        "36300",
+        "38200",
+        "40100",
+        "42000",
+        "43900",
+        "45800",
+        "48200",
+        "50600",
+        "53000",
+        "55400",
+        "57800",
+        "60800",
+        "63800",
+        "66800",
+        "69800",
+        "72800",
+        "76500",
+        "80200",
+        "83900",
+        "87600",
+        "92100",
+        "96600",
+        "101100",
+        "105600",
+        "110100",
+        "115500",
+        "120900",
+        "126300",
+        "131700",
+        "137100",
+        "142500",
+        "147900",
+        "150000"
+      ],
+      "source": "勞工退休金月提繳分級表（116年1月1日生效）https://www.bli.gov.tw/0101077.html"
+    }
+  ],
+  "insured_wage_review": {
+    "note": "投保薪資每年 2 月至 7 月調整者 8 月底前申報、8 月至次年 1 月調整者次年 2 月底前申報，次月 1 日生效：勞工保險條例第 14 條 https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0050001&flno=14 ；勞工退休金條例第 15 條 https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030020&flno=15 ；每月收入不固定者以最近三個月平均：勞工保險條例施行細則第 27 條 https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0050002&flno=27"
+  }
+}

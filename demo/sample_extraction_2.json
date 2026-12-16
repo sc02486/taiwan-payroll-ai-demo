@@ -1,0 +1,6 @@
+[
+ {"type": "leave", "employee_id": "E009", "employee_name": "蔡宗翰", "date": "2026-12-23", "leave_type": "sick",
+  "days": "0.5", "description": "蔡宗翰 12/23 病假半天", "source": "蔡宗翰（E009）12/23 下午病假半天。"},
+ {"type": "payment", "employee_id": "E010", "employee_name": "鄭詩涵", "pay_item": "BONUS", "amount": "3,000",
+  "pay_month": "2026-12", "description": "鄭詩涵 12 月到職獎金", "source": "鄭詩涵（E010）12 月發到職獎金 3,000 元。"}
+]

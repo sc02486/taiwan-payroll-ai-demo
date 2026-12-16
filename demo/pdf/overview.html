@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>Taiwan payroll AI demo</title>
+<style>
+@font-face{font-family:N;src:url(../../fonts/NotoSansTC-Regular.ttf);font-weight:400}
+@font-face{font-family:N;src:url(../../fonts/NotoSansTC-Bold.ttf);font-weight:700}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font:10pt/1.5 N,sans-serif;color:#0b0c0d}
+.page{width:210mm;height:297mm;padding:0;page-break-after:always;display:flex;flex-direction:column;overflow:hidden}
+.top{background:#0b0b0b;color:#fff;padding:6mm 14mm;display:flex;justify-content:space-between;align-items:center;border-bottom:1.2mm solid #ffd21f}
+.top b{font-size:13pt;background:#ffd21f;color:#0b0b0b;padding:1mm 3mm;border-radius:1mm}.top span{color:#c7ced4;font-size:9pt}
+.hero{background:#0b0b0b;color:#fff;padding:7mm 14mm 6mm}
+h1{font-size:21pt;line-height:1.2;margin:0 0 3mm;font-weight:700}
+mark{background:#ffd21f;color:#0b0b0b;padding:0 1.5mm}
+.hero p{margin:0;font-size:9.5pt;color:#d0d0d0;max-width:175mm}
+.figs{display:flex;gap:8mm;margin-top:4mm}
+.figs div{flex:1;border-top:2px solid #ffd21f;padding-top:2mm}
+.figs strong{display:block;font-size:21pt;line-height:1.1;color:#ffd21f}
+.figs span{font-size:9pt;color:#d0d0d0}
+.shots{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4mm;padding:6mm 14mm 0}
+.shots figure{margin:0}
+.shots img{box-shadow:0 0 0 .8mm #ffd21f;width:100%;height:46mm;object-fit:cover;object-position:top;border:1px solid #b9c1c8;border-radius:3mm;display:block}
+.flow{display:flex;gap:2mm;padding:5mm 14mm 0;font-size:9pt;font-weight:700;flex-wrap:wrap}.flow span{background:#0b0b0b;color:#ffd21f;padding:1mm 2.5mm;border-radius:1mm}.flow i{font-style:normal;color:#0b0b0b;align-self:center}
+.shots figcaption{font-size:8.5pt;color:#4a535b;margin-top:1.5mm}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;padding:4mm 14mm 4mm;margin-top:5mm;background:#ffd21f}
+.why div{border-top:.8mm solid #0b0b0b;padding-top:2.5mm}
+.why h3{font-size:11pt;margin:0 0 1.5mm}
+.why p{margin:0;font-size:9pt;color:#2c3339}
+.scope{display:grid;grid-template-columns:1fr 1fr;gap:6mm;padding:4mm 14mm 3mm;font-size:8.5pt}
+.scope h3{font-size:10.5pt;margin:0 0 1.5mm;display:inline-block;background:#0b0b0b;color:#ffd21f;padding:.3mm 2.5mm;border-radius:1mm}
+.todo h3{background:#e8251a;color:#fff}
+.scope ul{margin:0;padding-left:4.5mm}.scope li{margin:.2mm 0}
+.todo li::marker{color:#e8251a}
+.end{margin-top:auto;border-top:1.2mm solid #ffd21f;background:#0b0b0b;color:#c7ced4;padding:4mm 14mm;font-size:8.5pt}
+.end a{color:#ffd21f;font-size:10pt;font-weight:700;text-decoration:none}
+.end p{margin:1mm 0}
+.page[lang=en] .shots img{height:38mm}.page[lang=en] .scope{font-size:7.8pt;padding-top:3mm}.page[lang=en] .why{padding-top:3mm;padding-bottom:3mm;margin-top:3mm}.page[lang=en] .why p{font-size:8.2pt}.page[lang=en] .shots figcaption{font-size:7.8pt}.page[lang=en] .flow{padding-top:3mm}
+</style></head><body>
+
+<section class="page">
+  <div class="top"><b>薪資外判工作台・台灣薪資 AI 示範</b><span>全部資料均為虛構</span></div>
+  <div class="hero">
+    <h1>客戶 email 到<mark>入帳</mark>：AI 抄錄、程式計算、人來批核</h1>
+    <p>一個月的台灣薪資外判流程，用真程式行一次：兩封客戶來信、津貼與加班、漏報上月病假、追回多發工資、月中到職與月底離職。AI 只負責抄錄；每一分錢由經過測試的程式計算，有問題的指令會被擋下並說明原因，人批准才生效。客戶可無限次修改、無限次試算，每次都留版本。</p>
+    <div class="figs"><div><strong>1059</strong><span>自動測試</span></div><div><strong>10</strong><span>條客戶指令・3 條被程式擋下</span></div><div><strong>51</strong><span>欄專業薪資清冊</span></div><div><strong>0</strong><span>個由 AI 估算的金額</span></div></div>
+  </div>
+  <div class="shots">
+    <figure><img src="app-check-zh.png"><figcaption>程式逐條核對：經 email 寄來的加班、主檔沒有的人、系統不計的假別都被擋下並說明原因。</figcaption></figure>
+    <figure><img src="app-register-zh.png"><figcaption>薪資清冊：收入、請假、勞健保、稅、扣款、實發、雇主負擔分段；成本中心小計；對帳到銀行與 GL。</figcaption></figure>
+    <figure><img src="app-payslip-zh.png"><figcaption>中英文糧單：加班免稅／應稅分列，年度累計按出糧日年度，與扣繳憑單一致。</figcaption></figure>
+  </div>
+  <div class="flow"><span>客戶 email</span><i>→</i><span>AI 抄錄</span><i>→</i><span>程式檢查</span><i>→</i><span>人批准</span><i>→</i><span>試算 v1・v2</span><i>→</i><span>入帳 v3</span><i>→</i><span>清冊・糧單・轉帳檔・GL</span></div>
+  <div class="why">
+    <div><h3>金額只由程式計算</h3><p>Python 十進位運算，捨入規則寫在客戶設定。AI 寫出的數字若不在原文出現，直接擋下。</p></div>
+    <div><h3>先寫測試，再請專家挑錯</h3><p>依法規先寫預期結果再寫程式；再由「台灣薪資專家」審查員專挑離職、補發、跨月、負數、捨入漏洞。</p></div>
+    <div><h3>每條法規都有出處</h3><p>附勞動部、勞保局、健保署、財政部、全國法規資料庫連結，經人確認才採用；設定修改需第二人批准並留紀錄。</p></div>
+  </div>
+  <div class="scope">
+    <div><h3>已完成</h3><ul><li>月薪、到離職按日計、事假病假、前期調整、公司行事曆</li><li>固定津貼、加班費、伙食費與加班費免稅額</li><li>勞保、就保、職災、勞退、健保；扣繳與二代健保</li><li>再入職、設定版本與雙人審批</li><li>銀行轉帳檔（TXT／ISO 20022）、會計分錄、專業薪資清冊（Excel＋PDF）、中英文糧單連年度累計</li><li>AI 讀取 email 與 Excel 指令</li></ul></div>
+    <div class="todo"><h3>尚未處理</h3><ul><li>勞健保特殊身分（65 歲以上、外籍移工、部分工時、補助）</li><li>勞保傷病給付、住院病假；國定假日加班、補休、三個月加班上限；兼職所得</li><li>民國 116 年扣繳稅額表與健保表（公告後加入，未有官方表前不估算）</li><li>正式登入與電子簽署、多客戶</li></ul></div>
+  </div>
+  <div class="end"><p>互動示範：<a href="https://claude.ai/artifact/9eRB95pt61fgy6hAXdhfWr">claude.ai/artifact/9eRB95pt61fgy6hAXdhfWr</a></p><p>示範用途：所有公司、員工、帳號與金額均為虛構，不構成稅務或法律意見。以 Claude Code 開發，由薪資實務人員設計規則與審批。</p></div>
+</section>
+
+<section class="page" lang="en">
+  <div class="top"><b>Payroll Desk · Taiwan payroll AI demo</b><span>All data is fictional</span></div>
+  <div class="hero">
+    <h1>Client email to <mark>closed payroll</mark>: AI reads, code calculates, people approve</h1>
+    <p>One month of Taiwan payroll outsourcing, run by the real program: two client emails, allowances and overtime, last month's sick day reported late, recovering overpaid wages, a mid-month joiner and a month-end leaver. AI only transcribes; every dollar is computed by tested code, anything wrong is stopped with the reason, and nothing counts until a person approves. The client can change and re-run as often as needed; every run is kept as a version.</p>
+    <div class="figs"><div><strong>1059</strong><span>automated tests</span></div><div><strong>10</strong><span>client instructions · 3 stopped by code</span></div><div><strong>51</strong><span>columns in the payroll register</span></div><div><strong>0</strong><span>amounts estimated by AI</span></div></div>
+  </div>
+  <div class="shots">
+    <figure><img src="app-check-en.png"><figcaption>Code checks every instruction: overtime sent by email, an unknown person and an unpaid leave type are stopped, with the reason.</figcaption></figure>
+    <figure><img src="app-register-en.png"><figcaption>The register in bands: earnings, leave, insurance, tax, deductions, net, employer cost; cost-centre subtotals; reconciled to bank and ledger.</figcaption></figure>
+    <figure><img src="app-payslip-en.png"><figcaption>Bilingual payslips: tax-free and taxable overtime apart; year to date by pay-date year, as on the tax certificate.</figcaption></figure>
+  </div>
+  <div class="flow"><span>Client email</span><i>→</i><span>AI reads</span><i>→</i><span>Code checks</span><i>→</i><span>Person approves</span><i>→</i><span>Trials v1 · v2</span><i>→</i><span>Close v3</span><i>→</i><span>Register · payslips · bank file · GL</span></div>
+  <div class="why">
+    <div><h3>Only code touches money</h3><p>Exact decimal arithmetic in Python; rounding rules live in client settings. A number the AI wrote that isn't in the email is rejected.</p></div>
+    <div><h3>Tests first, then an expert review</h3><p>Expected results are worked out from the rules before any code; a reviewer playing a Taiwan payroll expert then hunts for gaps: leavers, back pay, month ends, negatives, rounding.</p></div>
+    <div><h3>Every rule has a source</h3><p>Rates and rules link to the Ministry of Labor, Bureau of Labor Insurance, NHI Administration, Ministry of Finance and the national law database; setting changes need a second person's approval.</p></div>
+  </div>
+  <div class="scope">
+    <div><h3>Done</h3><ul><li>Monthly pay, pro-rata joiners and leavers, leave, prior-period corrections, company calendar</li><li>Fixed allowances, overtime, tax-free meal and overtime limits</li><li>Labour, employment and accident insurance, pension, health insurance; withholding and supplementary premium</li><li>Rehires; versioned settings with two-person approval</li><li>Bank files (TXT / ISO 20022), general ledger, professional register (Excel + PDF), bilingual payslips with year to date</li><li>AI reading of email and Excel instructions</li></ul></div>
+    <div class="todo"><h3>Not yet</h3><ul><li>Special insurance statuses (65+, migrant workers, part-time, subsidies)</li><li>Sickness benefit, hospital sick leave; holiday overtime, time off in lieu, the 3-month overtime cap; part-time income</li><li>2027 withholding and health tables (added once published; no estimates until then)</li><li>Real sign-in and e-signatures, multiple clients</li></ul></div>
+  </div>
+  <div class="end"><p>Interactive demo: <a href="https://claude.ai/artifact/9eRB95pt61fgy6hAXdhfWr">claude.ai/artifact/9eRB95pt61fgy6hAXdhfWr</a></p><p>For demonstration only: every company, employee, account and amount is fictional; not tax or legal advice. Built with Claude Code; rules designed and approved by a payroll practitioner.</p></div>
+</section>
+</body></html>

@@ -1,0 +1,7 @@
+employee_id,leave_date,leave_type,days,note
+E002,2026-12-10,personal,1,事假
+E005,2026-12-03,sick,1,病假
+E005,2026-12-04,sick,1,病假
+E008,2026-12-18,personal,0.5,上午事假
+E008,2026-12-18,sick,0.5,下午病假
+E010,2026-12-22,personal,1,12/16 入職後事假

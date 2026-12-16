@@ -1,0 +1,65 @@
+{
+  "note": "投保薪資項目總表（所有客戶共用）：每個客戶嘅薪資項目都要對應一個類別。counts_as_wage = 計入月薪資總額（三個月平均）。needs_review = 要人手判斷，對應到呢類程式會停。來源：勞保局行政解釋（投保薪資）https://www.bli.gov.tw/0022930.html ；勞動基準法第 2 條第 3 款 https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=2。nhi_bonus_by_law = 法例上屬二代健保獎金（全民健康保險法第 31 條第 1 項第 1 款：所領獎金未列入投保金額計算者）；客戶分類同呢個唔一致就要寫例外原因 https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0060001",
+  "categories": {
+    "BASE_SALARY": {
+      "name": "本薪",
+      "counts_as_wage": true
+    },
+    "OVERTIME": {
+      "name": "加班費",
+      "counts_as_wage": true,
+      "basis": "加班費應計入投保薪資"
+    },
+    "UNUSED_LEAVE_PAY": {
+      "name": "未休特休工資",
+      "counts_as_wage": true,
+      "basis": "年度不休假加班費應計入"
+    },
+    "FIXED_MEAL_ALLOWANCE": {
+      "name": "按月固定發放伙食津貼",
+      "counts_as_wage": true,
+      "basis": "定期固定支領之伙食津貼屬經常性給與"
+    },
+    "PERFORMANCE_BONUS": {
+      "name": "績效獎金",
+      "counts_as_wage": true,
+      "basis": "績效獎金屬工資"
+    },
+    "ATTENDANCE_BONUS": {
+      "name": "全勤獎金",
+      "counts_as_wage": true,
+      "basis": "以出勤狀況發給之全勤獎金屬工資"
+    },
+    "BACK_PAY": {
+      "name": "補發工資",
+      "counts_as_wage": true,
+      "basis": "用戶決定計入"
+    },
+    "YEAR_END_BONUS": {
+      "name": "年終獎金、考核獎金（非勞務對價）",
+      "counts_as_wage": false,
+      "basis": "非勞務對價之年終獎金不計入",
+      "nhi_bonus_by_law": true
+    },
+    "DISCRETIONARY_BONUS": {
+      "name": "恩惠性、勉勵性獎金",
+      "counts_as_wage": false,
+      "basis": "雇主單方勉勵恩惠性給與不計入",
+      "nhi_bonus_by_law": true
+    },
+    "PRIOR_LEAVE_ADJUSTMENT": {
+      "name": "前期請假調整",
+      "counts_as_wage": false,
+      "basis": "屬舊月份請假更正，唔計入當月"
+    },
+    "BALANCE_OFFSET": {
+      "name": "扣回待扣餘額",
+      "counts_as_wage": false,
+      "basis": "唔係工資"
+    },
+    "NEEDS_REVIEW": {
+      "name": "未判斷",
+      "needs_review": true
+    }
+  }
+}

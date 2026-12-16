@@ -1,0 +1,515 @@
+{
+  "client_id": "DEMO001",
+  "client_name": "示範客戶股份有限公司",
+  "currency": "TWD",
+  "rounding": {
+    "method": "ROUND_HALF_UP",
+    "decimal_places": 0,
+    "note": "四捨五入到新台幣元"
+  },
+  "proration": {
+    "divisor": 30,
+    "numerator": "actual_calendar_days",
+    "short_month_treatment": "treat_as_30_days",
+    "note": "月中到職／離職：月薪 ÷ 30 × 在職日數（含頭尾）。到職日至月底，或月初至離職日，或同月到職又離職則到職日至離職日。整月在職（包括月尾最後一日離職）給付全額月薪。",
+    "short_month_note": "不足 30 日的月份（2 月）：treat_as_30_days = 當該月有 30 日計（2/3 到職計 30-3+1=28 日；2/28 離職當作做到第 30 日，即全月）；actual_days = 照實際日數（2/3 到職計 28-3+1=26 日）。31 日的月份一律照實際日數。"
+  },
+  "pay_items": [
+    {
+      "code": "BASE",
+      "name_zh": "本薪",
+      "name_en": "Base Salary",
+      "type": "earning",
+      "enabled": true
+    },
+    {
+      "code": "BONUS",
+      "name_zh": "獎金",
+      "name_en": "Bonus",
+      "type": "earning",
+      "enabled": true,
+      "input": "payment_instruction"
+    },
+    {
+      "code": "BACK_PAY",
+      "name_zh": "補發",
+      "name_en": "Back Pay",
+      "type": "earning",
+      "enabled": true,
+      "input": "payment_instruction"
+    },
+    {
+      "code": "PRIOR_PERIOD_ADJ",
+      "name_zh": "前期調整",
+      "name_en": "Prior Period Adjustment",
+      "type": "earning",
+      "enabled": true,
+      "input": "prior_adjustment"
+    },
+    {
+      "code": "PRIOR_INS_ADJ",
+      "name_zh": "前期保費調整",
+      "name_en": "Prior Insurance Adjustment",
+      "type": "deduction",
+      "enabled": true,
+      "input": "prior_insurance_adjustment"
+    },
+    {
+      "code": "OVERTIME",
+      "name_zh": "加班費",
+      "name_en": "Overtime Pay",
+      "type": "earning",
+      "enabled": false
+    },
+    {
+      "code": "MEAL",
+      "name_zh": "伙食津貼",
+      "name_en": "Meal Allowance",
+      "type": "earning",
+      "enabled": false
+    },
+    {
+      "code": "PERSONAL_LEAVE",
+      "name_zh": "事假扣款",
+      "name_en": "Personal Leave Deduction",
+      "type": "deduction",
+      "enabled": true
+    },
+    {
+      "code": "SICK_LEAVE_HALF",
+      "name_zh": "病假扣款（半薪）",
+      "name_en": "Sick Leave Deduction (Half Pay)",
+      "type": "deduction",
+      "enabled": true
+    },
+    {
+      "code": "SICK_LEAVE_UNPAID",
+      "name_zh": "病假扣款（無薪）",
+      "name_en": "Sick Leave Deduction (Unpaid)",
+      "type": "deduction",
+      "enabled": true
+    },
+    {
+      "code": "OFFSET_BALANCE",
+      "name_zh": "扣回待扣餘額",
+      "name_en": "Recovery of Outstanding Balance",
+      "type": "deduction",
+      "enabled": true,
+      "input": "payment_instruction"
+    },
+    {
+      "code": "LABOR_INS",
+      "name_zh": "勞保自付額",
+      "name_en": "Labor Insurance (EE)",
+      "type": "deduction",
+      "enabled": true,
+      "input": "insurance"
+    },
+    {
+      "code": "EMPLOYMENT_INS",
+      "name_zh": "就保自付額",
+      "name_en": "Employment Insurance (EE)",
+      "type": "deduction",
+      "enabled": true,
+      "input": "insurance"
+    },
+    {
+      "code": "HEALTH_INS",
+      "name_zh": "健保自付額",
+      "name_en": "Health Insurance (EE)",
+      "type": "deduction",
+      "enabled": true,
+      "input": "insurance"
+    },
+    {
+      "code": "PENSION_VOL",
+      "name_zh": "勞退自提",
+      "name_en": "Voluntary Pension (EE)",
+      "type": "deduction",
+      "enabled": true,
+      "input": "insurance"
+    },
+    {
+      "code": "WITHHOLDING_TAX",
+      "name_zh": "所得稅",
+      "name_en": "Income Tax Withheld",
+      "type": "deduction",
+      "enabled": true,
+      "input": "withholding"
+    },
+    {
+      "code": "NHI_SUPP",
+      "name_zh": "二代健保補充保費",
+      "name_en": "NHI Supplementary Premium",
+      "type": "deduction",
+      "enabled": true,
+      "input": "nhi_supplementary"
+    }
+  ],
+  "pay_item_classification": {
+    "note": "每個薪資項目一行，每個用途一格，各自獨立（改一格唔會影響其他用途）。insured_wage：勞保投保薪資類別（每個薪資項目要對應投保薪資項目總表（config/statutory/insurable_wage_categories.json）嘅類別；demo 客戶嘅 BONUS 係年終獎金，唔計入投保薪資。）。withholding：MONTHLY 經常性（5% 或查表）／NON_MONTHLY 非經常性（5%）／NOT_INCOME 唔係所得（MONTHLY 按月給付之薪資（查表或 5%）；NON_MONTHLY 非每月給付之薪資（獎金、補發其他月份薪資、前期請假調整：同一次出糧加埋，達起扣點扣 5%）；NOT_INCOME 唔係所得。免稅加班費、伙食費免稅額未做：加班費同伙食津貼暫時全數計稅。）。nhi_employee_bonus：二代健保僱員累計獎金（只可以係唔計入投保薪資嘅獎金，健保法第 31 條）。nhi_employer_salary：二代健保僱主薪資總額（健保法第 34 條）。",
+    "items": {
+      "BASE": {
+        "insured_wage": "BASE_SALARY",
+        "withholding": "MONTHLY",
+        "nhi_employee_bonus": false,
+        "nhi_employer_salary": true
+      },
+      "BONUS": {
+        "insured_wage": "YEAR_END_BONUS",
+        "withholding": "NON_MONTHLY",
+        "nhi_employee_bonus": true,
+        "nhi_employer_salary": true
+      },
+      "BACK_PAY": {
+        "insured_wage": "BACK_PAY",
+        "withholding": "NON_MONTHLY",
+        "nhi_employee_bonus": false,
+        "nhi_employer_salary": true
+      },
+      "PRIOR_PERIOD_ADJ": {
+        "insured_wage": "PRIOR_LEAVE_ADJUSTMENT",
+        "withholding": "NON_MONTHLY",
+        "nhi_employee_bonus": false,
+        "nhi_employer_salary": true
+      },
+      "OFFSET_BALANCE": {
+        "insured_wage": "BALANCE_OFFSET",
+        "withholding": "NOT_INCOME",
+        "nhi_employee_bonus": false,
+        "nhi_employer_salary": false
+      },
+      "OVERTIME": {
+        "insured_wage": "OVERTIME",
+        "withholding": "MONTHLY",
+        "nhi_employee_bonus": false,
+        "nhi_employer_salary": true
+      },
+      "MEAL": {
+        "insured_wage": "FIXED_MEAL_ALLOWANCE",
+        "withholding": "MONTHLY",
+        "nhi_employee_bonus": false,
+        "nhi_employer_salary": true
+      }
+    }
+  },
+  "leave": {
+    "daily_rate_divisor": 30,
+    "min_unit_days": "0.5",
+    "rounding_scope": "per_item",
+    "personal_leave": {
+      "pay_item": "PERSONAL_LEAVE",
+      "deduction_ratio": "1"
+    },
+    "sick_leave": {
+      "annual_cap_days": 30,
+      "year_basis": "hire_anniversary",
+      "pay_item_within_cap": "SICK_LEAVE_HALF",
+      "deduction_ratio_within_cap": "0.5",
+      "pay_item_over_cap": "SICK_LEAVE_UNPAID",
+      "deduction_ratio_over_cap": "1"
+    },
+    "note": "日薪 = 月薪 ÷ 30。事假扣全日。普通病假：病假年度內累計 30 日以內半薪（扣 0.5 日），超過 30 日部分不給工資（扣 1 日），跨過 30 日的那一日拆開計。最細單位半日。每項扣款各自按 rounding 捨入。",
+    "year_basis_note": "hire_anniversary = 按到職週年計病假年度（2/29 到職者在非閏年以 2/28 為週年日）；calendar_year = 按曆年計，每年 1/1 歸零。"
+  },
+  "calendar": {
+    "file_pattern": "calendars/client_demo_{year}.csv",
+    "weekly_days_off": [
+      "Sat",
+      "Sun"
+    ],
+    "note": "公司行事曆：每年一個檔（路徑相對設定檔資料夾），只列例外日子：holiday = 放假（國定假日、補假、公司假期），workday = 週休日照常上班（補班）。冇列出嘅日子按 weekly_days_off（Mon/Tue/Wed/Thu/Fri/Sat/Sun）決定係咪休息日。請假（事假、病假）只可以喺工作日；出勤表同前期調整（new_days 大於 0）都會檢查，取消請假（new_days = 0）同期初紀錄唔檢查。缺少該年行事曆檔就停止。",
+    "source": "示範客戶採用行政院人事行政總處「中華民國政府行政機關辦公日曆表」114–116 年（含補假、補行上班）：https://www.dgpa.gov.tw/information?uid=30&pid=12982 ；資料檔：https://data.gov.tw/dataset/14718 。例外：2025-05-01 勞動節政府機關照常上班，但 demo 客戶係私人公司，按勞動基準法第 37 條及施行細則第 23-1 條放假，加入做 holiday：https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=37 、https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030002&flno=23-1"
+  },
+  "withholding": {
+    "statutory_file": "statutory/tw_withholding.json",
+    "tax_item": "WITHHOLDING_TAX",
+    "pay_date": {
+      "month": "same",
+      "day": "last",
+      "non_working_day": "previous_working_day"
+    },
+    "pay_date_note": "出糧日：month 填 same（當月）或 next（下月），day 填 last（月尾）或 1 至 28。扣繳按出糧日所屬年度用該年扣繳稅額表，稅款喺出糧日下個月 10 日前繳。demo 客戶當月最後一日出糧。 non_working_day：出糧日撞正公司行事曆嘅休息日或假日點做，previous_working_day = 提前到前一個工作日（用戶揀；勞基法第 23 條要按約定日期發薪：https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=23 ），none = 唔調整。扣繳、二代健保同轉帳檔都用調整後嘅日子（所得稅看實際給付日）。",
+    "rounding": {
+      "method": "ROUND_DOWN",
+      "decimal_places": 0
+    },
+    "rounding_note": "5%、6%、18% 同超出扣繳稅額表嘅公式計稅：元以下無條件捨去（客戶揀；搵唔到官方條文講明，要問記帳士確認）。扣繳稅額表本身照表。",
+    "non_monthly_note": "同一次出糧嘅非每月薪資加埋當一次給付判斷起扣點（客戶揀；要問記帳士確認）。非居住者：當月全部薪資加埋，≤ 基本工資 1.5 倍扣 6%，否則 18%。居住身份由 HR 更新（滿 183 日改 resident），之前多扣嘅留年度結算申報退。"
+  },
+  "social_insurance": {
+    "statutory_file": "statutory/tw_labor_insurance.json",
+    "wage_categories_file": "statutory/insurable_wage_categories.json",
+    "health_statutory_file": "statutory/tw_health_insurance.json",
+    "occupational_industry_code": "45",
+    "occupational_industry_note": "職災行業別：demo 假設第 45 類「法律及會計服務業、企業總管理機構及管理顧問業…」行業別 0.08% + 上下班 0.07% = 0.15%。每個客戶按勞保局繳款單嘅行業別揀編號：https://www.bli.gov.tw/0107174.html",
+    "employee_items": {
+      "labor": "LABOR_INS",
+      "employment": "EMPLOYMENT_INS",
+      "pension_voluntary": "PENSION_VOL",
+      "health": "HEALTH_INS"
+    },
+    "prior_adjustment_item": "PRIOR_INS_ADJ",
+    "prior_adjustment_note": "入帳後先輸入（或更正）到職日、離職日或投保薪資：程式每次都用最新員工主檔同投保薪資紀錄重算已入帳月份嘅保費，同當時已計比較；員工多扣嘅喺當月扣款欄「前期保費調整」以負數退返（少扣就正數補扣；唔係薪資，應發合計唔變），雇主差額另列。勞退自提率用返當月入帳時嘅自提率，之後改自提率唔會追溯。薪金本身嘅更正仍然用付款指令人手處理。",
+    "review_months": [
+      2,
+      8
+    ],
+    "review_note": "每年 2 月同 8 月入帳時檢討投保薪資：用檢討月份之前三個月（2 月用 11、12、1 月；8 月用 5、6、7 月）實際發放、計入月薪資總額嘅項目平均，3/1、9/1 生效。到職當月唔足月唔計；系統上線前嘅月份唔計。",
+    "leave_in_review_average": {
+      "personal": "deduct",
+      "sick": "ignore"
+    },
+    "leave_in_review_note": "客戶已確認：三個月平均入面，事假扣款要扣（實際收入減少）；病假扣款唔扣（勞保局：傷病請假期間原約定月薪資總額冇變，不得調整投保薪資 https://www.bli.gov.tw/0022930.html ）。新客戶一定要逐個確認。",
+    "health_note": "健保（全民健康保險法第 30 條）：按月計，月底仍在職就收全月（月中到職都收全月），月中離職當月唔收。投保金額用同勞保一樣嘅月薪資總額（投保薪資紀錄，冇就用月薪）對健保分級表（上限 313,000，比勞保 45,800 高）。眷屬人數填員工主檔 nhi_dependants，超過 3 人按 3 人計。"
+  },
+  "outstanding_balance": {
+    "offset_pay_item": "OFFSET_BALANCE",
+    "note": "實發為負數時，入帳後記入待扣餘額（data/outstanding_balances.csv），唔會自動扣回。客戶要求扣回時，喺付款指令表加一行 OFFSET_BALANCE（負數金額）；扣回金額不可多過現有待扣餘額，扣回後實發不可為負數。"
+  },
+  "prior_adjustment": {
+    "pay_item": "PRIOR_PERIOD_ADJ",
+    "note": "已入帳月份唔可以直接改。遲報、取消或更正舊月份請假，喺當月 leave_adjustments_YYYY-MM.csv 輸入（寫原本日期）。程式按更正後資料重算受影響的舊月份（包括病假年度累計改變而受影響的之後月份），同入帳快照比較，差額喺當月以本項目補發（正數）或扣回（負數）。"
+  },
+  "nhi_supplementary": {
+    "pay_item": "NHI_SUPP",
+    "rounding": {
+      "method": "ROUND_HALF_UP",
+      "decimal_places": 0
+    },
+    "note": "二代健保補充保費（全民健康保險法第 31、34 條；扣取及繳納補充保險費辦法）。個人：薪資項目分類 nhi_employee_bonus 嘅獎金（年終、恩惠性獎金；補發工資唔係），同一曆年（按出糧日）累計超過當月健保投保金額 4 倍嘅部分 × 2.11%，喺發放時扣；單次超過 1,000 萬部分唔收；離職後發放用最後記低嘅投保金額。雇主：薪資項目分類 nhi_employer_salary 嘅薪資總額 − 當月有收健保員工投保金額總額，正數 × 2.11%，費率跟出糧日。客戶已確認四捨五入到元。"
+  },
+  "bank_file": {
+    "formats": [
+      "txt",
+      "iso20022"
+    ],
+    "company": {
+      "name": "示範客戶股份有限公司",
+      "tax_id": "12345678",
+      "account": "999-0009-000000000001"
+    },
+    "company_note": "付款公司資料（假資料）：統一編號 8 位數字；付款帳號格式 銀行代碼3位-分行代碼4位-帳號1至16位。",
+    "txt": {
+      "bank_name": "示範銀行（假格式，demo 用）",
+      "encoding": "cp950",
+      "line_ending": "CRLF",
+      "record_length": 80,
+      "date_format": "yyyymmdd",
+      "header": [
+        {
+          "name": "record_type",
+          "type": "X",
+          "width": 1,
+          "value": "1"
+        },
+        {
+          "name": "company_tax_id",
+          "type": "N",
+          "width": 8,
+          "source": "company_tax_id"
+        },
+        {
+          "name": "company_bank",
+          "type": "N",
+          "width": 3,
+          "source": "company_bank"
+        },
+        {
+          "name": "company_branch",
+          "type": "N",
+          "width": 4,
+          "source": "company_branch"
+        },
+        {
+          "name": "company_account",
+          "type": "N",
+          "width": 16,
+          "source": "company_account"
+        },
+        {
+          "name": "pay_date",
+          "type": "N",
+          "width": 8,
+          "source": "pay_date"
+        },
+        {
+          "name": "company_name",
+          "type": "X",
+          "width": 30,
+          "source": "company_name"
+        }
+      ],
+      "detail": [
+        {
+          "name": "record_type",
+          "type": "X",
+          "width": 1,
+          "value": "2"
+        },
+        {
+          "name": "bank",
+          "type": "N",
+          "width": 3,
+          "source": "bank"
+        },
+        {
+          "name": "branch",
+          "type": "N",
+          "width": 4,
+          "source": "branch"
+        },
+        {
+          "name": "account",
+          "type": "N",
+          "width": 16,
+          "source": "account"
+        },
+        {
+          "name": "amount",
+          "type": "N",
+          "width": 12,
+          "source": "amount"
+        },
+        {
+          "name": "employee_id",
+          "type": "X",
+          "width": 10,
+          "source": "employee_id"
+        },
+        {
+          "name": "name",
+          "type": "X",
+          "width": 20,
+          "source": "name"
+        }
+      ],
+      "trailer": [
+        {
+          "name": "record_type",
+          "type": "X",
+          "width": 1,
+          "value": "3"
+        },
+        {
+          "name": "count",
+          "type": "N",
+          "width": 6,
+          "source": "count"
+        },
+        {
+          "name": "total",
+          "type": "N",
+          "width": 14,
+          "source": "total"
+        }
+      ]
+    },
+    "note": "轉帳檔：每次計薪（試算同入帳）都出，同報告一齊交客，客戶自己上傳去佢嘅銀行（我哋唔經手資金）。txt = 銀行定長格式（欄位、闊度、編碼全部喺 txt 設定，編碼用 cp950（台灣銀行常用嘅 Big5 微軟版，比標準 big5 多咗碁、銹、恒、裏、‧ 等字），N 數字靠右補 0、X 文字靠左補空格，按編碼後 bytes 計；每間銀行格式唔同，要按客戶銀行規格填）；iso20022 = 國際標準 pain.001.001.09 XML。實發 0／負數、帳號格式錯、名字編碼唔到嘅員工唔入檔，列喺 bank_summary。轉帳日 = withholding.pay_date 出糧日。"
+  },
+  "gl": {
+    "default_cost_centre": "ADM",
+    "cost_centres": [
+      "ADM",
+      "SALES",
+      "OPS"
+    ],
+    "accounts": {
+      "6111": {
+        "name": "薪資支出",
+        "cost_centre": true
+      },
+      "6118": {
+        "name": "保險費",
+        "cost_centre": true
+      },
+      "6119": {
+        "name": "退休金",
+        "cost_centre": true
+      },
+      "2191": {
+        "name": "應付薪資"
+      },
+      "2192": {
+        "name": "應付保險費"
+      },
+      "2193": {
+        "name": "應付退休金"
+      },
+      "2283": {
+        "name": "代扣款項"
+      },
+      "2284": {
+        "name": "代扣所得稅"
+      },
+      "1196": {
+        "name": "其他應收款－員工"
+      }
+    },
+    "items": {
+      "BASE": "6111",
+      "BONUS": "6111",
+      "BACK_PAY": "6111",
+      "PRIOR_PERIOD_ADJ": "6111",
+      "PRIOR_INS_ADJ": "2283",
+      "OVERTIME": "6111",
+      "MEAL": "6111",
+      "PERSONAL_LEAVE": "6111",
+      "SICK_LEAVE_HALF": "6111",
+      "SICK_LEAVE_UNPAID": "6111",
+      "OFFSET_BALANCE": "1196",
+      "LABOR_INS": "2283",
+      "EMPLOYMENT_INS": "2283",
+      "HEALTH_INS": "2283",
+      "PENSION_VOL": "2283",
+      "WITHHOLDING_TAX": "2284",
+      "NHI_SUPP": "2283"
+    },
+    "employer": {
+      "er_labor": {
+        "expense": "6118",
+        "payable": "2192"
+      },
+      "er_employment": {
+        "expense": "6118",
+        "payable": "2192"
+      },
+      "er_occupational": {
+        "expense": "6118",
+        "payable": "2192"
+      },
+      "er_arrears": {
+        "expense": "6118",
+        "payable": "2192"
+      },
+      "er_health": {
+        "expense": "6118",
+        "payable": "2192"
+      },
+      "er_nhi_supplementary": {
+        "expense": "6118",
+        "payable": "2192"
+      },
+      "er_pension": {
+        "expense": "6119",
+        "payable": "2193"
+      }
+    },
+    "net_pay": {
+      "payable": "2191",
+      "receivable": "1196"
+    },
+    "columns": [
+      "date",
+      "journal_id",
+      "account",
+      "account_name",
+      "cost_centre",
+      "debit",
+      "credit",
+      "description"
+    ],
+    "encoding": "utf-8-sig",
+    "note": "GL 分錄（通用標準版，每個客戶可以改）：科目代碼同名稱按客戶會計科目表填（demo 係假科目）；cost_centre: true 嘅科目按成本中心分行（費用科目），負債／資產唔分。items = 每個薪資項目入邊個科目（收入項借、扣項貸；請假扣款貸薪資支出即係減少費用）；employer = 雇主負擔每項嘅費用同應付科目（當月應計）；已入帳月份雇主保費補扣或退回（前期保費調整）按每項用返同一組科目（勞退入退休金科目）；net_pay = 實發正數入應付薪資、負數（公司墊付）入應收員工款。成本中心：員工主檔 cost_centre 欄，空白 = default_cost_centre；有 cost_centres 清單就要喺清單入面。雇主二代健保補充保費按各成本中心「薪資總額 − 健保投保金額」正數差額比例分，尾數入分得最多嗰個。GL 冇員工個人資料。columns 可以揀次序同欄位：date、journal_id、account、account_name、cost_centre、debit、credit、description。"
+  }
+}
