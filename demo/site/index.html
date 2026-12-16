@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
-:root{color-scheme:light;--y:#ffd21f;--k:#0b0b0b;--w:#ffffff;--line:#d9d9d9;--mute:#5a5a5a;--red:#e8251a}
+:root{color-scheme:light;/* house colours: same values as payroll/theme.py */--a:#B8322A;--at:#FBEDEA;--k:#2B2B2B;--paper:#F7F4EE;--band:#EAE5DC;--sub:#F3EFE7;--tot:#E6DFD2;--w:#ffffff;--line:#E4E0D8;--mute:#6B6B6B;--y:var(--a);--red:var(--a)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--w);color:var(--k);font:16px/1.55 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
@@ -130,6 +130,55 @@ footer p{margin:4px 0}
 @media(max-width:900px){.feat .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.inputs{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.vers{grid-template-columns:minmax(0,1fr)}.feat .wrap{grid-template-columns:minmax(0,1fr)}}
 .hero .wrap{grid-template-columns:minmax(0,3fr) minmax(0,7fr)}
+/* Muji-style house look: warm paper, charcoal text, one brand colour (seal red) only where the eye must go */
+body{background:var(--paper)}
+header,.hero,.why,footer{background:var(--paper);color:var(--k)}
+header{border-bottom:1px solid var(--line)}
+header b{background:none;color:var(--a);padding:0;font-size:20px}
+header small,.hero p,.figs span,footer{color:var(--mute)}
+.lang{border-color:var(--line)}.lang button{color:var(--k)}
+.lang button[aria-pressed=true]{background:var(--k);color:#fff}
+button:focus-visible{outline-color:var(--a)}
+.hero h1{font-weight:800}
+mark{background:none;color:var(--a);padding:0}
+.figs div{border-top:1px solid #CFC9BE}
+.figs strong{color:var(--k);font-weight:700}
+.app{box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 32px -12px rgba(0,0,0,.18);border:1px solid var(--line)}
+.bar{background:#FAF9F6}
+.steps button[aria-selected=true]{background:none;color:var(--k);box-shadow:inset 0 -3px 0 var(--a)}
+.sumrow span span{background:none;padding:0;color:inherit}
+.sumrow>span{background:none;color:var(--k);border:1px solid var(--line)}
+.sumrow>span.r{background:var(--a);color:#fff;border-color:var(--a)}
+.chk{border-left:1px solid var(--line)}
+.chip{background:none;color:var(--mute);font-weight:600}
+.no .chip{background:var(--a);color:#fff}
+.chk.no{background:var(--at);border-left:3px solid var(--a)}
+.chk .msg{color:var(--a)}.chk .warn{color:var(--mute)}
+.next button{background:var(--k);color:#fff}
+.tot div{background:#fff;border:1px solid var(--line)}
+.tot span{color:var(--mute)}.tot strong{color:var(--k)}
+.tot div:nth-child(3){background:var(--at);border-color:var(--a)}.tot div:nth-child(3) strong{color:var(--a)}
+.sub button[aria-pressed=true]{background:var(--k);color:#fff}
+tfoot td{background:var(--tot)}
+.vers div{border:1px solid var(--line)}.vers div.cl{background:var(--k);color:#fff}
+.chg td.up{color:var(--k)}
+.reg th,.reg td{border-color:var(--line)}
+.reg thead tr.bands th{background:var(--band)}
+.reg thead tr.bands th.dk{background:var(--a);color:#fff}
+.reg thead tr.hd th{background:var(--paper)}
+.reg tr.st td,.reg tr.st td:first-child{background:var(--sub)}
+.reg tr.tt td,.reg tr.tt td:first-child{background:var(--tot)}
+.reg td.flag{background:var(--at)}
+.recon{border:1px solid var(--line)}
+.feat article{background:#fff;color:var(--k);border:1px solid var(--line);border-top:3px solid var(--a)}
+.feat h3{color:var(--k)}.feat p{color:#555}
+.why{border-top:1px solid var(--line)}
+.why article{border-top:1px solid var(--k)}
+.why p{color:#444}
+.scope h3{background:none;color:var(--k);padding:0;border-bottom:2px solid var(--k)}
+.scope .todo h3{background:none;color:var(--a);border-bottom-color:var(--a)}
+footer{border-top:1px solid var(--line)}
+footer a{color:var(--a)}
 </style>
 </head>
 <body>
@@ -320,10 +369,8 @@ $('inputs').innerHTML = `<div><h4><span class="zh">津貼表（人手輸入）</
   <div><h4><span class="zh">加班表（人手輸入）</span><span class="en">Overtime sheet (keyed by staff)</span></h4>${Object.entries(otH).map(([k, h]) => `${esc(k)} ${h}h`).join('、')}</div>`;
 let bandsHtml = '', i = 0;
 while (i < R.bands.length) { let j = i; while (j < R.bands.length && R.bands[j] === R.bands[i]) j++;
-  const dark = /^(員工資料|實發)/.test(R.bands[i]);
-  const colour = {'收入':'#ffd21f','請假':'#ffe98a','勞健保':'#d9e7f5','稅／':'#f6d4d2','其他':'#ededed','雇主':'#dcefd9','備註':'#ededed'};
-  const key = Object.keys(colour).find(k => R.bands[i].startsWith(k));
-  bandsHtml += `<th colspan="${j - i}" class="${dark ? 'dk' : ''}" style="${key ? 'background:' + colour[key] : ''}">${esc(R.bands[i])}</th>`; i = j; }
+  const dark = /^實發/.test(R.bands[i]);
+  bandsHtml += `<th colspan="${j - i}" class="${dark ? 'dk' : ''}">${esc(R.bands[i])}</th>`; i = j; }
 const rmIdx = R.headers.indexOf('備註 Remarks');
 $('reg').innerHTML = `<thead><tr class="bands">${bandsHtml}</tr><tr class="hd">${R.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${R.rows.map(r => {
   const k = String(r[0]); const cls = k.startsWith('小計') ? 'st' : k.startsWith('合計') ? 'tt' : '';

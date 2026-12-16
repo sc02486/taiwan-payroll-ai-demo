@@ -21,6 +21,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Callable
 
+from payroll import theme
 from payroll.common import PayrollDataError
 
 ZERO = Decimal(0)
@@ -36,11 +37,10 @@ BAND_NET = "實發 Net"
 BAND_EMPLOYER = "雇主負擔 Employer"
 BAND_REMARKS = "備註 Remarks"
 
-BAND_COLOURS = {  # header fill per band (black / yellow house style, softer tints for reading)
-    BAND_EMPLOYEE: "0B0B0B", BAND_EARNINGS: "FFD21F", BAND_LEAVE: "FFE98A", BAND_INSURANCE: "D9E7F5",
-    BAND_TAX: "F6D4D2", BAND_OTHER: "EDEDED", BAND_NET: "0B0B0B", BAND_EMPLOYER: "DCEFD9", BAND_REMARKS: "EDEDED",
-}
-DARK_BANDS = {BAND_EMPLOYEE, BAND_NET}
+BAND_COLOURS = {band: theme.BAND for band in (  # header fill per band: one quiet tint, net pay in seal red
+    BAND_EMPLOYEE, BAND_EARNINGS, BAND_LEAVE, BAND_INSURANCE, BAND_TAX, BAND_OTHER, BAND_EMPLOYER, BAND_REMARKS)}
+BAND_COLOURS[BAND_NET] = theme.ACCENT
+DARK_BANDS = {BAND_NET}  # white text on these
 ACCOUNT_HEADER = "帳號末 4 位 Account (last 4)"
 NOT_PAID_HEADER = "未轉帳原因 Not Transferred"
 NEGATIVE_REASON = "實發負數，轉待扣餘額 Negative: carried as outstanding balance"
@@ -329,10 +329,10 @@ def write_register_xlsx(lines, path, config: dict, period: str, draft: bool, pai
     wb = Workbook()
     ws = wb.active
     ws.title = "薪資清冊 Register"
-    thin = Side(style="thin", color="BFBFBF")
+    thin = Side(style="thin", color=theme.LINE)
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
     ws.cell(1, 1, title_text(config, period, draft, paid_on)).font = Font(bold=True, size=14,
-                                                                         color="E8251A" if draft else "000000")
+                                                                         color=theme.ACCENT if draft else theme.INK)
     # band row
     col = 1
     for band in dict.fromkeys(c.band for c in layout):
@@ -342,7 +342,7 @@ def write_register_xlsx(lines, path, config: dict, period: str, draft: bool, pai
         for k in range(col, col + width):
             ws.cell(2, k).fill = PatternFill("solid", fgColor=BAND_COLOURS[band])
             ws.cell(2, k).border = border
-        cell.font = Font(bold=True, color="FFD21F" if dark else "000000")
+        cell.font = Font(bold=True, color="FFFFFF" if dark else theme.INK)
         cell.alignment = Alignment(horizontal="center")
         if width > 1:
             ws.merge_cells(start_row=2, start_column=col, end_row=2, end_column=col + width - 1)
@@ -351,7 +351,7 @@ def write_register_xlsx(lines, path, config: dict, period: str, draft: bool, pai
         cell = ws.cell(3, j, c.header)
         cell.font = Font(bold=True, size=9)
         cell.alignment = Alignment(wrap_text=True, vertical="center", horizontal="center")
-        cell.fill = PatternFill("solid", fgColor="F4F4F4")
+        cell.fill = PatternFill("solid", fgColor=theme.PAPER)
         cell.border = border
         ws.column_dimensions[get_column_letter(j)].width = 28 if c.header.startswith("備註") else (
             16 if c.kind == "text" else 12)
@@ -368,7 +368,7 @@ def write_register_xlsx(lines, path, config: dict, period: str, draft: bool, pai
             cell.border = border
             if row.kind != "employee":
                 cell.font = Font(bold=True)
-                cell.fill = PatternFill("solid", fgColor="FFD21F" if row.kind == "total" else "FFF4C2")
+                cell.fill = PatternFill("solid", fgColor=theme.TOTAL if row.kind == "total" else theme.SUBTOTAL)
         r += 1
     r += 1  # a blank row, then the reconciliation (label in column B, amount in column C)
     for label, amount in recon:
@@ -386,7 +386,7 @@ def write_register_xlsx(lines, path, config: dict, period: str, draft: bool, pai
     for j, h in enumerate(headers, start=1):
         cell = ws2.cell(2, j, h)
         cell.font = Font(bold=True)
-        cell.fill = PatternFill("solid", fgColor="FFD21F")
+        cell.fill = PatternFill("solid", fgColor=theme.PAPER)
         cell.alignment = Alignment(wrap_text=True)
         ws2.column_dimensions[get_column_letter(j)].width = 18
     for i, row in enumerate(split, start=3):
@@ -524,10 +524,10 @@ def write_register_pdf(lines, path, config: dict, period: str, draft: bool, paid
                else 19 if c.kind == "text" else 15) * mm for c in layout]
     widths[0], widths[1] = 15 * mm, 15 * mm
     head = ParagraphStyle("h", fontName=bold, fontSize=6, leading=7.2)
-    head_dark = ParagraphStyle("hd", parent=head, textColor=colors.HexColor("#FFD21F"))
+    head_dark = ParagraphStyle("hd", parent=head, textColor=colors.white)
     cellst = ParagraphStyle("c", fontName=regular, fontSize=6, leading=7)
     title_st = ParagraphStyle("t", fontName=bold, fontSize=11, leading=14,
-                              textColor=colors.HexColor("#E8251A") if draft else colors.black)
+                              textColor=colors.HexColor(theme.hx(theme.ACCENT)) if draft else colors.HexColor(theme.hx(theme.INK)))
     story = []
     pages = band_pages(layout, page_w - 2 * margin, widths)
     for p, cols in enumerate(pages):
@@ -547,13 +547,13 @@ def write_register_pdf(lines, path, config: dict, period: str, draft: bool, paid
         spans.append((start, len(cols) - 1, prev))
         data = [[Paragraph(escape(b), head_dark if b.split("（")[0] in DARK_BANDS else head) if b else ""
                  for b in bands_row], header_row]
-        styles = [("FONT", (0, 0), (-1, -1), regular, 6), ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#BFBFBF")),
+        styles = [("FONT", (0, 0), (-1, -1), regular, 6), ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor(theme.hx(theme.LINE))),
                   ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]
         for a, b, band in spans:
             if b > a:
                 styles.append(("SPAN", (a, 0), (b, 0)))
             styles.append(("BACKGROUND", (a, 0), (b, 0), colors.HexColor("#" + BAND_COLOURS[band])))
-        styles.append(("BACKGROUND", (0, 1), (-1, 1), colors.HexColor("#F4F4F4")))
+        styles.append(("BACKGROUND", (0, 1), (-1, 1), colors.HexColor(theme.hx(theme.PAPER))))
         for r_i, row in enumerate(rows, start=2):
             line = []
             for i in cols:
@@ -563,7 +563,7 @@ def write_register_pdf(lines, path, config: dict, period: str, draft: bool, paid
             data.append(line)
             if row.kind != "employee":
                 styles.append(("BACKGROUND", (0, r_i), (-1, r_i),
-                               colors.HexColor("#FFD21F" if row.kind == "total" else "#FFF4C2")))
+                               colors.HexColor(theme.hx(theme.TOTAL if row.kind == "total" else theme.SUBTOTAL))))
                 styles.append(("FONT", (0, r_i), (-1, r_i), bold, 6))
         for k, i in enumerate(cols):
             if layout[i].kind != "text":
@@ -580,8 +580,8 @@ def write_register_pdf(lines, path, config: dict, period: str, draft: bool, paid
     recon_table = Table([[Paragraph(escape(label), cellst), _text(amount, "money")] for label, amount in recon],
                         colWidths=[120 * mm, 30 * mm])
     recon_table.setStyle(TableStyle([("FONT", (0, 0), (-1, -1), regular, 7), ("ALIGN", (1, 0), (1, -1), "RIGHT"),
-                                     ("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.HexColor("#BFBFBF")),
-                                     ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#FFF4C2"))]))
+                                     ("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.HexColor(theme.hx(theme.LINE))),
+                                     ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(theme.hx(theme.PAPER)))]))
     story += [Spacer(1, 4 * mm), KeepTogether([Paragraph("對帳 Reconciliation", title_st), recon_table])]
 
     def numbered_canvas(*args, **kwargs):

@@ -228,14 +228,19 @@ def render_pdf(slip: Payslip, path: Path, draft: bool) -> None:
     from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
     font, bold = _fonts()
-    yellow, black = colors.HexColor("#FFD21F"), colors.HexColor("#0B0B0B")
-    title = ParagraphStyle("t", fontName=bold, fontSize=13, leading=17, textColor=yellow)
-    head = ParagraphStyle("h", fontName=bold, fontSize=9, leading=11, textColor=yellow)
+    from payroll import theme
+
+    def c(code):
+        return colors.HexColor(theme.hx(code))
+    ink, accent, line = c(theme.INK), c(theme.ACCENT), c(theme.LINE)
+    title = ParagraphStyle("t", fontName=bold, fontSize=13, leading=17, textColor=colors.white)
+    head = ParagraphStyle("h", fontName=bold, fontSize=9, leading=11, textColor=ink)
     cell = ParagraphStyle("c", fontName=font, fontSize=7.6, leading=9.2)
     strong = ParagraphStyle("s", fontName=bold, fontSize=7.6, leading=9.2)
-    note = ParagraphStyle("n", fontName=font, fontSize=7.2, leading=9, textColor=colors.HexColor("#444444"))
-    kpi_label = ParagraphStyle("kl", fontName=font, fontSize=7.5, leading=9, textColor=colors.HexColor("#555555"))
-    kpi_value = ParagraphStyle("kv", fontName=bold, fontSize=14, leading=16)
+    note = ParagraphStyle("n", fontName=font, fontSize=7.2, leading=9, textColor=c(theme.MUTED))
+    kpi_label = ParagraphStyle("kl", fontName=font, fontSize=7.5, leading=9, textColor=c(theme.MUTED))
+    kpi_value = ParagraphStyle("kv", fontName=bold, fontSize=14, leading=16, textColor=ink)
+    kpi_net = ParagraphStyle("kn", parent=kpi_value, textColor=accent)
     width = A4[0] - 30 * mm
 
     def table(rows, widths):
@@ -250,18 +255,18 @@ def render_pdf(slip: Payslip, path: Path, draft: bool) -> None:
         data = [[para(c, r, i) for i, c in enumerate(r)] for r in rows]
         totals = [i for i, r in enumerate(rows) if len(r) == 2 and ("合計" in r[0] or "實發金額" in r[0])]
         t = Table(data, colWidths=widths)
-        style = [("LINEBELOW", (0, 0), (-1, -1), 0.3, colors.HexColor("#D0D0D0")),
+        style = [("LINEBELOW", (0, 0), (-1, -1), 0.3, line),
                  ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                  ("TOPPADDING", (0, 0), (-1, -1), 0.9), ("BOTTOMPADDING", (0, 0), (-1, -1), 0.9)]
         for i in totals:
-            style.append(("BACKGROUND", (0, i), (-1, i), colors.HexColor("#FFF4C2")))
-            style.append(("LINEABOVE", (0, i), (-1, i), 0.8, black))
+            style.append(("BACKGROUND", (0, i), (-1, i), c(theme.SUBTOTAL)))
+            style.append(("LINEABOVE", (0, i), (-1, i), 0.8, ink))
         t.setStyle(TableStyle(style))
         return t
 
-    def bar(text, style, height_pad=1.4):
+    def bar(text, style, height_pad=1.4, fill=None):
         t = Table([[Paragraph(escape(text), style)]], colWidths=[width])
-        t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), black),
+        t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), fill or c(theme.BAND)),
                                ("LEFTPADDING", (0, 0), (-1, -1), 6),
                                ("TOPPADDING", (0, 0), (-1, -1), height_pad),
                                ("BOTTOMPADDING", (0, 0), (-1, -1), height_pad)]))
@@ -274,13 +279,14 @@ def render_pdf(slip: Payslip, path: Path, draft: bool) -> None:
                     return r[1]
         return ""
 
-    story = [bar(slip.title, title, 5), Spacer(1, 2.5 * mm)]
+    story = [bar(slip.title, title, 5, accent), Spacer(1, 2.5 * mm)]
     kpis = [("應發合計 Gross Pay", find("應發合計")), ("扣項合計 Total Deductions", find("扣項合計")),
             ("實發金額 Net Pay", find("實發金額"))]
-    strip = Table([[[Paragraph(escape(k), kpi_label), Paragraph(escape(v), kpi_value)] for k, v in kpis]],
+    strip = Table([[[Paragraph(escape(k), kpi_label), Paragraph(escape(v), kpi_net if k.startswith("實發") else kpi_value)]
+                    for k, v in kpis]],
                   colWidths=[width / 3] * 3)
-    strip.setStyle(TableStyle([("BOX", (0, 0), (1, 0), 0.6, black), ("LINEAFTER", (0, 0), (0, 0), 0.6, black),
-                               ("BACKGROUND", (2, 0), (2, 0), yellow), ("BOX", (2, 0), (2, 0), 0.6, black),
+    strip.setStyle(TableStyle([("BOX", (0, 0), (1, 0), 0.6, line), ("LINEAFTER", (0, 0), (0, 0), 0.6, line),
+                               ("BACKGROUND", (2, 0), (2, 0), c(theme.ACCENT_TINT)), ("BOX", (2, 0), (2, 0), 0.6, accent),
                                ("LEFTPADDING", (0, 0), (-1, -1), 6), ("TOPPADDING", (0, 0), (-1, -1), 4),
                                ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]))
     story += [strip, Spacer(1, 2.5 * mm)]
