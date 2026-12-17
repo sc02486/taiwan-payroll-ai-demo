@@ -1,0 +1,112 @@
+{
+  "fields": {
+    "legal_name": {
+      "candidates": [
+        {
+          "value": "Ben Tsai Chia-Hao",
+          "quote": "Name: Ben Tsai Chia-Hao"
+        }
+      ]
+    },
+    "personal_email": {
+      "candidates": [
+        {
+          "value": "ben.tsai@mail.example",
+          "quote": "Personal email: ben.tsai@mail.example"
+        }
+      ]
+    },
+    "national_id": {
+      "candidates": [
+        {
+          "value": "F110000009",
+          "quote": "ID: F110000009"
+        }
+      ]
+    },
+    "legal_entity": {
+      "candidates": [
+        {
+          "value": "TW01",
+          "quote": "Entity: TW01"
+        }
+      ]
+    },
+    "job_title": {
+      "candidates": [
+        {
+          "value": "Operations Specialist",
+          "quote": "Title: Operations Specialist"
+        }
+      ]
+    },
+    "department": {
+      "candidates": [
+        {
+          "value": "Operations",
+          "quote": "Department: Operations"
+        }
+      ]
+    },
+    "cost_centre": {
+      "candidates": [
+        {
+          "value": "OPS",
+          "quote": "Cost centre: OPS"
+        }
+      ]
+    },
+    "manager": {
+      "candidates": [
+        {
+          "value": "fen.chang@demo-group.example",
+          "quote": "Manager: fen.chang@demo-group.example"
+        }
+      ]
+    },
+    "hire_date": {
+      "candidates": [
+        {
+          "value": "2027-02-01",
+          "quote": "Start: 2027-02-01"
+        }
+      ]
+    },
+    "end_date": {
+      "candidates": []
+    },
+    "employment_type": {
+      "candidates": [
+        {
+          "value": "Regular",
+          "quote": "Type: Regular"
+        }
+      ]
+    },
+    "time_type": {
+      "candidates": [
+        {
+          "value": "Full-time",
+          "quote": "Time: Full-time"
+        }
+      ]
+    },
+    "monthly_base_salary": {
+      "candidates": [
+        {
+          "value": "48k",
+          "quote": "Salary: 48k per month"
+        }
+      ]
+    },
+    "bank_account": {
+      "candidates": []
+    },
+    "fixed_term_reason": {
+      "candidates": []
+    }
+  },
+  "notes": "The salary is written as 48k; not expanded. Bank details: the email says they will be sent later.",
+  "email_sha256": "dd8a976e2104ad2d9a73d5234b5818b5e0cef84e0b235c0bc3f74b6251728058",
+  "note_for_readers": "Pre-written extraction for the demo (what the AI step returns for this email); not a live AI call."
+}

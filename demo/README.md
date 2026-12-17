@@ -28,3 +28,13 @@ AI 讀 email 嗰一步用預先寫好嘅 `sample_extraction*.json`（網頁有�
 
 1. 行 `python demo/build_demo.py`。
 2. 用 Playwright 重新截圖同錄片（`demo/pdf/overview.html` 印成 PDF）。
+
+## 入職模組示範（英文畫面）
+
+- 打開 `demo/onboarding/site/index.html`（直接用瀏覽器開，唔使伺服器）。
+- 四封虛構 offer email 經真程式處理：AI 讀（示範用預先寫好嘅結果，有標明）、規則檢查、人批核／修改／拒絕，之後一個入職事件交畀 HRIS、合約、糧單同通知（通知只係模擬，冇寄出）。
+- 重新產生畫面資料：
+
+```bash
+python demo/onboarding/build_onboarding.py
+```

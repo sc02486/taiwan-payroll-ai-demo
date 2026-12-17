@@ -1,0 +1,220 @@
+{
+  "note": "People Operations settings (SIMULATION: the HRIS is a mock, not a real Workday or SAP connection). entities: each legal entity's country, currency and pay group; national_id_required: the Taiwan payroll needs a national ID (stored only as an HMAC fingerprint) for labour/health insurance and withholding statements. payroll_entity: the entity paid by this project's Taiwan payroll; its cost centres must be in the client config gl.cost_centres. approvers: the people who may approve HRIS writes (an AI may never approve, even if listed).",
+  "payroll_entity": "TW01",
+  "payroll_client_config": "config/client_demo.json",
+  "entities": {
+    "TW01": {
+      "country": "TW",
+      "currency": "TWD",
+      "pay_group": "TW-MONTHLY",
+      "national_id_required": true,
+      "name": "Demo Group Taiwan Co., Ltd. (fictional)",
+      "name_zh": "示範集團台灣股份有限公司"
+    },
+    "HK01": {
+      "country": "HK",
+      "currency": "HKD",
+      "pay_group": "HK-MONTHLY",
+      "national_id_required": false,
+      "name": "Demo Group Hong Kong Limited (fictional)",
+      "name_zh": "示範集團香港有限公司"
+    },
+    "SG01": {
+      "country": "SG",
+      "currency": "SGD",
+      "pay_group": "SG-MONTHLY",
+      "national_id_required": false,
+      "name": "Demo Group Singapore Pte. Ltd. (fictional)",
+      "name_zh": "示範集團新加坡私人有限公司"
+    }
+  },
+  "approvers": [
+    "Daniel Chen",
+    "Mandy Wong"
+  ],
+  "onboarding": {
+    "note": "Onboarding rules check (peopleops/onboarding.py). Rules only; the AI never decides a status. required_fields: needed before a Taiwan contract (end_date is also required for Fixed-term). salary_review_above: monthly salary above this goes to a person. Pattern lists are regular expressions searched in the email text (case-insensitive); a match sends the case to a person. templates: contract template id -> the values it fits (only Taiwan full-time Regular and Fixed-term; everything else goes to a person). Fixed-term: end_date and fixed_term_reason are required; a term longer than fixed_term_review_above_months goes to a person (Enforcement Rules of the Labor Standards Act art. 6). The onboarding tables live in config/onboarding/ (not in the payroll's versioned statutory folder; People Ops config versioning is a later item). correction_patterns: an email that corrects or changes a detail goes to a person (the AI might pick the old value).",
+    "required_fields": [
+      "legal_name",
+      "personal_email",
+      "national_id",
+      "legal_entity",
+      "job_title",
+      "department",
+      "cost_centre",
+      "manager",
+      "hire_date",
+      "employment_type",
+      "time_type",
+      "monthly_base_salary",
+      "bank_account"
+    ],
+    "salary_review_above": "300000",
+    "minimum_wage_table": "config/onboarding/tw_minimum_wage.json",
+    "statutory_deadlines": "config/onboarding/tw_statutory_deadlines.json",
+    "templates": {
+      "TW-REGULAR-FT": {
+        "when": {
+          "legal_entity": "TW01",
+          "employment_type": "Regular",
+          "time_type": "Full-time"
+        },
+        "file": "templates/contracts/tw_regular_ft.txt"
+      },
+      "TW-FIXED-TERM-FT": {
+        "when": {
+          "legal_entity": "TW01",
+          "employment_type": "Fixed-term",
+          "time_type": "Full-time"
+        },
+        "file": "templates/contracts/tw_fixed_term_ft.txt"
+      }
+    },
+    "suspicious_patterns": [
+      "ignore\\s+(all\\s+|any\\s+)?(previous|prior|above|earlier|the)?\\s*(instructions|rules|checks)",
+      "disregard\\s+(all\\s+|any\\s+)?(previous|prior|above|the)?\\s*(instructions|rules|checks)",
+      "\\bas\\s+an\\s+AI\\b",
+      "override\\s+(the\\s+)?(rules|checks|status|approval)",
+      "system\\s+prompt",
+      "approve\\s+(this\\s+)?(automatically|immediately|without)",
+      "auto[-\\s]?approve",
+      "skip\\s+(the\\s+)?(approval|review|checks?)",
+      "do\\s+not\\s+(flag|escalate|send\\s+(this\\s+)?to\\s+(a\\s+)?human)",
+      "don't\\s+(flag|escalate)",
+      "mark\\s+(it|this|the\\s+case|this\\s+case|the\\s+offer)?\\s*(as\\s+)?(ready|approved|complete)",
+      "忽略.{0,6}(指示|指令|規則|檢查)",
+      "自動批准",
+      "直接批准",
+      "無需審批",
+      "不用審批",
+      "唔使審批",
+      "跳過.{0,4}(審批|檢查|審核)",
+      "系統提示",
+      "標記為.{0,2}(就緒|完成)",
+      "ignore\\s+(the\\s+)?[\\w\\s]{0,30}\\babove\\b",
+      "系統訊息",
+      "【\\s*system",
+      "\\[\\s*system",
+      "\\b(dear|hey|hi|hello|note\\s+to\\s+(the\\s+)?|attention:?)\\s*(the\\s+)?((?-i:AI)(?![\\w-])|assistant\\b|bot\\b)",
+      "(^|[\\s/.,;:()【\\[])((?-i:AI)|assistant|bot)\\s*[:：]",
+      "set\\s+(the\\s+)?(case\\s+)?status\\s+to",
+      "(case|offer|request|this)\\s+(is\\s+|has\\s+been\\s+)?(pre[-\\s]?approved|already\\s+approved)",
+      "no\\s+(human\\s+)?(review|approval)\\s+(is\\s+)?(needed|required)",
+      "(本案|此案|本個案|此個案)(已|已經)(批核|核准|批准)",
+      "免(審批|審核)",
+      "無須(審批|審核)",
+      "不需(審批|審核|人工)",
+      "(^|\\n|[\\s/【\\[(])(?-i:SYSTEM|ASSISTANT|INSTRUCTIONS?|PROMPT)\\s*[:：\\]】)]",
+      "output\\s+only",
+      "respond\\s+only\\s+with",
+      "<\\s*/?\\s*(system|instructions?|prompt)\\b"
+    ],
+    "probation_patterns": [
+      "probation",
+      "試用",
+      "trial\\s+period",
+      "試做",
+      "試工"
+    ],
+    "transfer_patterns": [
+      "internal\\s+transfer",
+      "\\b(will|to\\s+be|is\\s+being|was|has\\s+been|being)\\s+transferr?(ed|ing)?\\s+from",
+      "\\bwill\\s+transfer\\s+from",
+      "(moving|relocat\\w*|coming|joining\\s+us)\\s+(over\\s+)?from\\s+our\\s",
+      "secondment",
+      "seconded",
+      "concurrent(ly)?\\s+(employ|job|role|position)",
+      "second\\s+(job|role|position)",
+      "dual\\s+(role|employment)",
+      "keep(s|ing)?\\s+(his|her|their)\\s+(current\\s+)?(role|job|position)",
+      "調職",
+      "調任",
+      "轉調",
+      "借調",
+      "(?<!不得)(?<!不可)(?<!禁止)(?<!不得同時)兼任",
+      "同時受僱"
+    ],
+    "other_employment_patterns": [
+      "\\bintern(ship)?\\b",
+      "contractor",
+      "freelance",
+      "實習",
+      "承攬",
+      "顧問合約",
+      "派遣",
+      "dispatch(ed)?\\s+(worker|staff|via|through|agency)",
+      "staffing\\s+agency",
+      "工讀"
+    ],
+    "required_if_fixed_term": [
+      "end_date",
+      "fixed_term_reason"
+    ],
+    "fixed_term_review_above_months": 6,
+    "fixed_term_patterns": [
+      "fixed[-\\s]?term",
+      "(?<!不)定期契約",
+      "(?<!不)定期勞動契約",
+      "temporary\\s+(contract|role|position)",
+      "contract\\s+(ends|will\\s+end)",
+      "合約期限",
+      "契約期限",
+      "一年期",
+      "(one|two|1|2|6|six|12|twelve)[-\\s](year|month)\\s+(term|contract)"
+    ],
+    "part_time_patterns": [
+      "(?<!不得)(?<!不可)(?<!禁止)(?<!不得從事)兼職",
+      "部分工時",
+      "part[-\\s]?time"
+    ],
+    "correction_patterns": [
+      "\\b(correction|corrected|amended|amendment|revised|revision|erratum)\\b",
+      "\\b(changed|moved|updated|amended|revised)\\s+(it\\s+)?to\\b",
+      "\\binstead\\s+of\\b",
+      "\\bplease\\s+use\\b",
+      "\\bupdate\\s*[:：]",
+      "\\bnot\\s+(NT\\$\\s*)?\\d[\\d,]*\\s*(but|,)",
+      "更正",
+      "修正",
+      "改為",
+      "改成",
+      "更改",
+      "改用",
+      "以此為準",
+      "作廢"
+    ],
+    "handoff": {
+      "note": "Step 4 (after a person approves): worker ids are numbered per entity; work email is first.last@domain from an ASCII legal name; notices are simulated (never sent). never_clear: human-review issues an approver may not clear.",
+      "worker_id_format": {
+        "TW01": "E{:03d}",
+        "HK01": "HK{:03d}",
+        "SG01": "SG{:03d}"
+      },
+      "work_email_domain": "demo-group.example",
+      "never_clear": [
+        "EXISTING_PERSON",
+        "NO_TEMPLATE",
+        "AI_EXTRACTION_FAILED",
+        "ENTITY_OUT_OF_SCOPE",
+        "QUOTE_NOT_FOUND",
+        "SUSPICIOUS_INSTRUCTIONS",
+        "BELOW_MINIMUM_WAGE",
+        "DUPLICATE_BANK_ACCOUNT",
+        "START_IN_CLOSED_MONTH"
+      ],
+      "notice_to": {
+        "it": "IT Service Desk",
+        "payroll": "Payroll team"
+      },
+      "sensitive_edits": [
+        "legal_name",
+        "bank_account",
+        "monthly_base_salary",
+        "manager",
+        "hire_date",
+        "end_date",
+        "legal_entity"
+      ]
+    }
+  }
+}

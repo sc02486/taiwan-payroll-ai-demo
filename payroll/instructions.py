@@ -1163,6 +1163,9 @@ def approve(data_dir, config_path, iid, by: str, confirm_duplicate: bool = False
         rows, row = _pending(data_dir, iid)
         ctx = load_context(data_dir, config_path)
         instr = json.loads(row["data"])
+        upstream = str(instr.get("approved_upstream_by") or "").strip()
+        if upstream and " ".join(upstream.split()).casefold() == " ".join(by.split()).casefold():
+            raise PayrollDataError(f"四眼原則：第 {iid} 號指令嘅入職個案係 {upstream} 批嘅，糧單要由另一個人批")
         problems, warnings = check(instr, ctx)  # checked again against today's data
         if problems:
             raise PayrollDataError(f"第 {iid} 號指令有問題，唔可以批：{'；'.join(problems)}（請拒絕，或者叫客戶更正）")

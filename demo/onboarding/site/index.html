@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onboarding demo - AI reads, rules check, people decide</title>
+<meta name="description" content="Fictional onboarding demo: offer emails read by AI, checked by rules, approved by people, then one hire event feeds the mock HRIS, the contract, payroll and simulated notices.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* house colours: same values as payroll/theme.py and demo/site */
+:root{color-scheme:light;--a:#B8322A;--at:#FBEDEA;--k:#2B2B2B;--paper:#F7F4EE;--band:#EAE5DC;--w:#fff;--line:#E4E0D8;--mute:#6B6B6B;
+  --ai:#3F5E8C;--ait:#E9EEF6;--rules:#5B6B3A;--rulest:#EEF1E4;--human:#B8322A;--humant:#FBEDEA}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--k);font:15px/1.55 Inter,"Noto Sans TC",system-ui,sans-serif}
+h1,h2,h3{font-family:"Inter Tight","Noto Sans TC",system-ui,sans-serif;font-weight:800;line-height:1.15;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px)}
+header{background:var(--k);color:#fff;border-bottom:4px solid var(--a)}
+header .wrap{padding-top:18px;padding-bottom:18px}
+header h1{font-size:clamp(24px,3.4vw,36px)}
+header p{margin:6px 0 0;color:#cfcfcf;max-width:52em}
+.sim{display:inline-block;background:var(--a);color:#fff;font-weight:700;font-size:12px;letter-spacing:.04em;padding:3px 8px;border-radius:4px;margin-bottom:10px}
+nav{background:var(--w);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;font:600 15px Inter,sans-serif;color:var(--mute);padding:12px 14px;min-height:48px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--k);border-bottom-color:var(--a)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+main{padding:22px 0 60px}
+section[hidden]{display:none}
+.card{background:var(--w);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:20px;margin-bottom:8px}
+.card h3{font-size:16px;margin:16px 0 8px}
+.muted{color:var(--mute)}
+.small{font-size:13px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 14px;font-size:13px;color:var(--mute)}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.chip.ai{background:var(--ait);color:var(--ai)}
+.chip.rules{background:var(--rulest);color:var(--rules)}
+.chip.human{background:var(--humant);color:var(--human)}
+.chip.sys{background:var(--band);color:var(--k)}
+.status{display:inline-block;font-weight:700;font-size:13px;padding:3px 10px;border-radius:6px;border:1px solid}
+.status.ok{color:#2f6b3a;border-color:#a9cdb0;background:#eef6ef}
+.status.stop{color:var(--a);border-color:#e3b2ac;background:var(--at)}
+.status.wait{color:#7a5a12;border-color:#e2cf9c;background:#fbf4e2}
+.caselist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.casebtn{text-align:left;background:var(--w);border:1px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;font:inherit;color:inherit}
+.casebtn:hover{border-color:var(--k)}
+.casebtn[aria-current=true]{border:2px solid var(--a);padding:13px}
+.casebtn strong{display:block;font-size:16px;margin:6px 0 2px}
+.steps{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}
+td.nw{white-space:nowrap}
+td.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.scroll{overflow-x:auto}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+ul.plain{margin:0;padding-left:18px}
+ul.plain li{margin:3px 0}
+.decision{border-left:4px solid var(--k);padding:8px 12px;background:var(--paper);border-radius:0 8px 8px 0}
+.decision.approve{border-color:#2f6b3a}.decision.reject{border-color:var(--a)}
+.refused{border-left:4px solid var(--a);padding:8px 12px;background:var(--at);border-radius:0 8px 8px 0;margin-top:8px}
+.big{font:800 34px/1 "Inter Tight",sans-serif}
+.kpis{display:flex;gap:28px;flex-wrap:wrap}
+details summary{cursor:pointer;font-weight:600;padding:6px 0;min-height:32px}
+.pass{color:#2f6b3a;font-weight:700}.fail{color:var(--a);font-weight:700}
+.filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.filter button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--w);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
+.filter button[aria-pressed=true]{background:var(--k);color:#fff;border-color:var(--k)}
+footer{color:var(--mute);font-size:13px;padding:0 0 40px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="sim" id="simlabel">SIMULATION</span>
+  <h1>Onboarding: AI reads, rules check, people decide</h1>
+  <p>Four fictional offer emails go through the real program. AI only reads and drafts. Code checks every value and date. A person approves, edits or rejects. One approved hire event then feeds the mock HRIS, the contract, payroll and the notices. No real emails are sent and no real systems are touched.</p>
+</div></header>
+<nav><div class="wrap" role="tablist">
+  <button role="tab" data-tab="cases" aria-selected="true">Cases</button>
+  <button role="tab" data-tab="audit" aria-selected="false">Audit log</button>
+  <button role="tab" data-tab="handoff" aria-selected="false">HRIS &amp; payroll</button>
+  <button role="tab" data-tab="tests" aria-selected="false">Test results</button>
+</div></nav>
+<main><div class="wrap">
+  <section id="cases">
+    <div class="legend">Who did each step:
+      <span class="chip ai">AI</span> reads and drafts
+      <span class="chip rules">Rules</span> code checks and calculates
+      <span class="chip human">Human</span> approves, edits, rejects</div>
+    <div class="caselist" id="caselist"></div>
+    <div id="casedetail" style="margin-top:16px"></div>
+  </section>
+  <section id="audit" hidden>
+    <div class="card"><h2>Audit log</h2>
+      <p class="muted small">Every step: what happened, when, who or what did it, and why. Each row is chained to the one before by a SHA-256 fingerprint, so a changed row would show. The fingerprints are checked against the original log; this page masks IDs and bank accounts, so its text alone cannot be re-hashed.</p>
+      <div class="filter" id="auditfilter"></div>
+      <div class="scroll"><table id="audittable"></table></div>
+    </div>
+  </section>
+  <section id="handoff" hidden></section>
+  <section id="tests" hidden></section>
+</div></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<script src="data.js"></script>
+<script>
+"use strict";
+const D = window.ONBOARDING;
+// every text from the data goes in as text, never as HTML (emails are untrusted)
+function el(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : String(k));
+  return e;
+}
+const OWNER = {ai: ["ai", "AI"], rules: ["rules", "Rules"], human: ["human", "Human"]};
+function chip(type){ const [c, t] = OWNER[type] || ["sys", type]; return el("span", {class: "chip " + c}, t); }
+const nice = s => String(s || "").replace(/_/g, " ");
+const when = s => String(s || "").replace("T", " ").slice(0, 16);
+
+// the label is worked out by the builder from the decision, the payroll instruction and the open issues
+function state(c){
+  const t = c.display_status;
+  return [t === "Approved" ? "ok" : t === "Rejected" || t === "Needs a person" ? "stop" : "wait", t];
+}
+const safeLink = u => String(u || "").startsWith("https://") ? u : null;
+const NAME = c => (c.fields.find(f => f.field === "legal_name") || {}).value || c.case_ref;
+const rowsFor = ref => D.audit.filter(r => r.subject === ref);
+
+document.getElementById("simlabel").textContent = D.simulation;
+
+// ---------- case list ----------
+let current = D.cases[0].case_ref;
+function renderList(){
+  const box = document.getElementById("caselist"); box.replaceChildren();
+  for (const c of D.cases) {
+    const [cls, txt] = state(c);
+    const seen = new Set(rowsFor(c.case_ref).map(r => r.actor_type));
+    const types = ["ai", "rules", "human"].filter(t => seen.has(t));
+    box.append(el("button", {class: "casebtn", "aria-current": String(c.case_ref === current),
+        onclick: () => { current = c.case_ref; renderList(); renderCase(); }},
+      el("span", {class: "status " + cls}, txt),
+      el("strong", {}, NAME(c)),
+      el("span", {class: "muted small"}, c.case_ref + " - from " + c.sender),
+      el("div", {class: "steps"}, types.map(chip))));
+  }
+}
+
+// ---------- one-page approval view ----------
+function renderCase(){
+  const c = D.cases.find(x => x.case_ref === current);
+  const [cls, txt] = state(c);
+  const box = document.getElementById("casedetail"); box.replaceChildren();
+  const story = D.story.filter(s => s.step.includes(c.case_ref));
+
+  box.append(el("div", {class: "card"},
+    el("span", {class: "status " + cls}, txt),
+    el("h2", {style: "margin-top:8px"}, NAME(c) + "  (" + c.case_ref + ")"),
+    el("p", {class: "muted small"}, "Email " + c.file + " from " + c.sender + ". Page as the approver saw it on " + when(c.seen_at) + "."),
+    c.decision ? el("div", {class: "decision " + c.decision.action},
+      el("b", {}, (c.decision.action === "approve" ? "Approved" : "Rejected") + " by " + c.decision.by), " on " + when(c.decision.at),
+      el("div", {}, "Reason: " + c.decision.reason)) :
+      el("div", {class: "decision"}, el("b", {}, "No decision yet. "), "Approval is blocked until the items below are resolved."),
+    story.filter(s => s.result === "refused").map(s => el("div", {class: "refused"},
+      el("b", {}, "Stopped by the rules: "), s.step + ". " + s.why))));
+
+  // step trail
+  box.append(el("div", {class: "card"}, el("h3", {style: "margin-top:0"}, "What happened, step by step"),
+    el("div", {class: "scroll"}, el("table", {},
+      el("tr", {}, el("th", {}, "When"), el("th", {}, "Who"), el("th", {}, "Step"), el("th", {}, "Why / details")),
+      rowsFor(c.case_ref).map(r => el("tr", {}, el("td", {}, when(r.at)), el("td", {}, chip(r.actor_type), " ", el("span", {class: "small muted"}, r.actor)),
+        el("td", {}, nice(r.action)), el("td", {class: "small"}, r.reason, r.details ? el("div", {class: "muted"}, r.details) : null)))))));
+
+  // fields
+  box.append(el("div", {class: "card"},
+    el("h3", {style: "margin-top:0"}, "Values from the email"),
+    el("p", {class: "muted small"}, c.extraction_label + ". Every value must be found word for word in the email; code then checks it."),
+    el("div", {class: "scroll"}, el("table", {},
+      el("tr", {}, el("th", {}, "Field"), el("th", {}, "Value"), el("th", {}, "Source text in the email"), el("th", {}, "Filled by")),
+      c.fields.map(f => el("tr", {}, el("td", {}, nice(f.field)), el("td", {}, el("b", {}, f.value || "-")),
+        el("td", {class: "small muted"}, f.quote || "-"),
+        el("td", {}, f.owner.includes("human") ? chip("human") : f.owner === "-" ? "-" : [chip("ai"), " ", chip("rules")]))))),
+    c.ai_notes ? el("p", {class: "small"}, el("b", {}, "AI notes: "), c.ai_notes) : null));
+
+  // issues
+  const issues = el("div", {class: "card"}, el("h3", {style: "margin-top:0"}, "Checks by the rules"));
+  if (!c.issues.length) issues.append(el("p", {}, "No issues found."));
+  else issues.append(el("div", {class: "scroll"}, el("table", {},
+    el("tr", {}, el("th", {}, "Check"), el("th", {}, "Field"), el("th", {}, "Level"), el("th", {}, "Detail")),
+    c.issues.map(i => el("tr", {}, el("td", {class: "code"}, i.code), el("td", {}, nice(i.field) || "-"), el("td", {}, nice(i.severity)), el("td", {class: "small"}, i.detail || ""))))));
+  if (c.blockers.length) issues.append(el("h3", {}, "Still blocking approval"), el("ul", {class: "plain"}, c.blockers.map(b => el("li", {}, b))));
+  const cleared = Object.entries(c.cleared || {});
+  if (cleared.length) issues.append(el("h3", {}, "Cleared by the approver, with a reason"),
+    el("ul", {class: "plain"}, cleared.map(([k, v]) => el("li", {}, el("span", {class: "code"}, k), ": " + v))));
+  if (c.warnings.length) issues.append(el("p", {class: "small"}, (c.decision && c.decision.action === "approve" ? "Warnings the approver acknowledged: " : "Warnings to acknowledge before approval: ") + c.warnings.join(", ")));
+  box.append(issues);
+
+  const grid = el("div", {class: "grid2"});
+  // deadlines
+  const rejected = c.decision && c.decision.action === "reject";
+  if (c.deadlines.length && !rejected) grid.append(el("div", {class: "card"},
+    el("h3", {style: "margin-top:0"}, c.decision ? "Statutory deadlines (calculated by code)" : "Statutory deadlines if approved (calculated by code)"),
+    el("ul", {class: "plain"}, c.deadlines.map(d => el("li", {}, el("b", {}, d.due), " - " + d.task + ". ",
+      el("span", {class: "small muted"}, d.basis + " "),
+      safeLink(d.source) ? el("a", {href: safeLink(d.source), target: "_blank", rel: "noopener"}, "law text") : null)))));
+  // letters
+  if (c.letters.length) grid.append(el("div", {class: "card"}, el("h3", {style: "margin-top:0"}, "Missing-information messages"),
+    el("p", {class: "small muted"}, "Drafted from approved templates; checked by code; a person sends them. Bank details are only asked for through the secure form."),
+    c.letters.map(l => el("details", {}, el("summary", {}, "To " + nice(l.recipient) + " (" + l.status + ")"), el("pre", {}, l.body)))));
+  // the email itself
+  grid.append(el("div", {class: "card"}, el("h3", {style: "margin-top:0"}, "The email (shown as text, never followed)"),
+    el("details", {}, el("summary", {}, c.subject), el("pre", {}, c.email))));
+  box.append(grid);
+
+  if (c.event) {
+    const e = c.event;
+    box.append(el("div", {class: "card"}, el("h3", {style: "margin-top:0"}, "Hire event " + e.event_id + ": the one record everything else uses"),
+      el("p", {class: "small muted"}, "Created by code after the approval. HRIS, contract, payroll and notices all read from it."),
+      el("div", {class: "scroll"}, el("table", {}, ["worker_id", "work_email", "legal_entity", "hire_date", "contract_end_date", "job_title", "department", "cost_centre", "manager_id", "monthly_base_salary", "pay_group", "bank_account", "national_id_hash", "template", "approved_by"]
+        .filter(k => e[k]).map(k => el("tr", {}, el("td", {}, nice(k)), el("td", {}, el("b", {}, e[k]))))))));
+    const g2 = el("div", {class: "grid2"});
+    g2.append(el("div", {class: "card"}, el("h3", {style: "margin-top:0"}, "Contract (filled by code from the approved template)"),
+      el("details", {}, el("summary", {}, c.event.template), el("pre", {}, c.contract))));
+    g2.append(el("div", {class: "card"}, el("h3", {style: "margin-top:0"}, "Task notices"),
+      el("p", {class: "small muted"}, "Written to a file only. Nothing is emailed."),
+      c.notices.map(n => el("details", {}, el("summary", {}, "To " + n.to + ": " + n.subject),
+        el("p", {class: "small"}, el("span", {class: "chip sys"}, n.status), " due " + n.due), el("pre", {}, n.body)))));
+    box.append(g2);
+  }
+}
+
+// ---------- audit log ----------
+let auditFilter = "all";
+function renderAudit(){
+  const f = document.getElementById("auditfilter"); f.replaceChildren();
+  for (const [k, t] of [["all", "All"], ["ai", "AI"], ["rules", "Rules"], ["human", "Human"]])
+    f.append(el("button", {"aria-pressed": String(auditFilter === k), onclick: () => { auditFilter = k; renderAudit(); }}, t));
+  const rows = D.audit.filter(r => auditFilter === "all" || r.actor_type === auditFilter);
+  document.getElementById("audittable").replaceChildren(
+    el("tr", {}, el("th", {}, "When"), el("th", {}, "Case"), el("th", {}, "Who"), el("th", {}, "What"), el("th", {}, "Why"), el("th", {}, "Fingerprint")),
+    ...rows.map(r => el("tr", {}, el("td", {class: "nw"}, when(r.at)), el("td", {class: "nw"}, r.subject), el("td", {}, chip(r.actor_type), " ", el("span", {class: "small"}, r.actor)),
+      el("td", {}, nice(r.action), r.details ? el("div", {class: "small muted"}, r.details) : null), el("td", {class: "small"}, r.reason),
+      el("td", {class: "code small muted"}, r.row_sha256.slice(0, 10)))));
+}
+
+// ---------- HRIS & payroll ----------
+function renderHandoff(){
+  const s = document.getElementById("handoff");
+  const ACT = {"提取": "Waiting for payroll approval", "批准": "Approved by payroll", "拒絕": "Rejected by payroll"};
+  const sy = D.sync;
+  const latest = {};
+  for (const r of D.payroll_log) latest[r.id] = r;
+  s.replaceChildren(
+    el("div", {class: "card"}, el("h2", {}, "Mock HRIS"),
+      el("p", {class: "muted small"}, D.simulation + ". The HRIS sits behind a connector, so a real system (Workday, SAP) could replace it later without changing the rules."),
+      el("div", {class: "scroll"}, el("table", {}, el("tr", {}, el("th", {}, "When"), el("th", {}, "Who"), el("th", {}, "What"), el("th", {}, "Details")),
+        D.hris_audit.map(r => el("tr", {}, el("td", {}, when(r.at)), el("td", {}, r.actor), el("td", {}, nice(r.action)), el("td", {class: "small"}, r.details)))))),
+    el("div", {class: "card"}, el("h2", {}, "Payroll handoff"),
+      el("p", {class: "muted small"}, "Each Taiwan hire becomes a new-hire instruction in the existing payroll process. The payroll team approves it there, and the approver must be a different person from the onboarding approver. No payroll calculation was changed."),
+      el("div", {class: "scroll"}, el("table", {}, el("tr", {}, el("th", {}, "Instruction"), el("th", {}, "From"), el("th", {}, "Status"), el("th", {}, "By"), el("th", {}, "Note")),
+        Object.values(latest).map(r => el("tr", {}, el("td", {}, "#" + r.id), el("td", {class: "code"}, r.source), el("td", {}, el("b", {}, ACT[r.action] || r.action)),
+          el("td", {}, r.by || "-"), el("td", {class: "small"}, r.summary)))))),
+    el("div", {class: "card"}, el("h2", {}, "HRIS and payroll agree? Checked by code on " + sy.as_of),
+      sy.simulated_future ? el("p", {class: "small muted"}, "Simulated later date: the demo day is " + D.demo_day +
+        ". This shows what the check reports if a payroll instruction is still not approved after the start date.") : null,
+      el("ul", {class: "plain"},
+        el("li", {}, "In HRIS but not in payroll: " + (sy.in_hris_not_payroll.join(", ") || "none")),
+        el("li", {}, "In payroll but not in HRIS: " + (sy.in_payroll_not_hris.join(", ") || "none")),
+        el("li", {}, "Values that differ: " + (sy.differences.length ? sy.differences.map(d => Object.values(d).join(" ")).join("; ") : "none"))),
+      sy.missing.map(m => el("div", {class: "refused"},
+        el("b", {}, m.worker_id + " " + m.name + " started " + m.hire_date + " but is not in payroll. "),
+        "Payroll instruction " + (m.instruction ? "#" + m.instruction + ": " : "") + m.payroll_status + ".",
+        m.overdue.length ? el("div", {}, el("b", {}, "OVERDUE: "), m.overdue.join("; ")) : null))));
+}
+
+// ---------- tests ----------
+function renderTests(){
+  const t = D.tests, s = document.getElementById("tests");
+  s.replaceChildren(el("div", {class: "card"}, el("h2", {}, "Test results"),
+    el("p", {class: "muted small"}, "The onboarding tests, run when this page was built (" + when(t.run_at) + "). The AI is replaced by fixed answers in the tests, so the results do not depend on a live model."),
+    el("div", {class: "kpis"}, el("div", {}, el("div", {class: "big pass"}, t.totals.passed), "passed"),
+      el("div", {}, el("div", {class: "big " + (t.totals.failed ? "fail" : "")}, t.totals.failed), "failed"),
+      el("div", {}, el("div", {class: "big"}, t.totals.skipped), "skipped"))),
+    ...t.files.map(f => el("div", {class: "card"}, el("details", {}, el("summary", {}, f.file + ": " + f.passed + " passed" + (f.failed ? ", " + f.failed + " failed" : "")),
+      el("ul", {class: "plain small"}, f.tests.map(x => el("li", {}, el("span", {class: x.outcome === "passed" ? "pass" : "fail"}, x.outcome === "passed" ? "✓ " : "✗ "), x.name)))))));
+}
+
+// ---------- tabs ----------
+for (const b of document.querySelectorAll("nav button")) b.addEventListener("click", () => {
+  for (const o of document.querySelectorAll("nav button")) o.setAttribute("aria-selected", String(o === b));
+  for (const sec of document.querySelectorAll("main section")) sec.hidden = sec.id !== b.dataset.tab;
+});
+renderList(); renderCase(); renderAudit(); renderHandoff(); renderTests();
+document.getElementById("foot").textContent = "All names, IDs, bank accounts and companies are fictional. Built " + when(D.generated_at) + " by demo/onboarding/build_onboarding.py from the real program.";
+</script>
+</body>
+</html>

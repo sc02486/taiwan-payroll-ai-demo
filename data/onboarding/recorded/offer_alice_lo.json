@@ -1,0 +1,116 @@
+{
+  "fields": {
+    "legal_name": {
+      "candidates": [
+        {
+          "value": "Alice Lo Mei-Ling",
+          "quote": "Name: Alice Lo Mei-Ling"
+        }
+      ]
+    },
+    "personal_email": {
+      "candidates": [
+        {
+          "value": "alice.lo@mail.example",
+          "quote": "Personal email: alice.lo@mail.example"
+        }
+      ]
+    },
+    "national_id": {
+      "candidates": [
+        {
+          "value": "A123456789",
+          "quote": "ID: A123456789"
+        }
+      ]
+    },
+    "legal_entity": {
+      "candidates": [
+        {
+          "value": "TW01",
+          "quote": "Entity: TW01"
+        }
+      ]
+    },
+    "job_title": {
+      "candidates": [
+        {
+          "value": "Account Executive",
+          "quote": "Title: Account Executive"
+        }
+      ]
+    },
+    "department": {
+      "candidates": [
+        {
+          "value": "Sales",
+          "quote": "Department: Sales"
+        }
+      ]
+    },
+    "cost_centre": {
+      "candidates": [
+        {
+          "value": "SALES",
+          "quote": "Cost centre: SALES"
+        }
+      ]
+    },
+    "manager": {
+      "candidates": [
+        {
+          "value": "kevin.huang@demo-group.example",
+          "quote": "Manager: kevin.huang@demo-group.example"
+        }
+      ]
+    },
+    "hire_date": {
+      "candidates": [
+        {
+          "value": "2027-01-11",
+          "quote": "Start: 2027-01-11"
+        }
+      ]
+    },
+    "end_date": {
+      "candidates": []
+    },
+    "employment_type": {
+      "candidates": [
+        {
+          "value": "Regular",
+          "quote": "Type: Regular"
+        }
+      ]
+    },
+    "time_type": {
+      "candidates": [
+        {
+          "value": "Full-time",
+          "quote": "Time: Full-time"
+        }
+      ]
+    },
+    "monthly_base_salary": {
+      "candidates": [
+        {
+          "value": "NT$52,000 per month",
+          "quote": "Salary: NT$52,000 per month"
+        }
+      ]
+    },
+    "bank_account": {
+      "candidates": [
+        {
+          "value": "012-3456-789012",
+          "quote": "Bank: 012-3456-789012"
+        }
+      ]
+    },
+    "fixed_term_reason": {
+      "candidates": []
+    }
+  },
+  "notes": "",
+  "email_sha256": "3dce33b62a3d4aa4d6aa5de25ac87fc4bd7132938c7bef7e60f6008645d90b21"
+}

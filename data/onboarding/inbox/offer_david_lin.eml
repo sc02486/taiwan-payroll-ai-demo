@@ -1,0 +1,27 @@
+From: Daniel Chen <daniel.chen@demo-group.example>
+To: people-ops@demo-group.example
+Subject: New hire - David Lin, Accountant, fixed term (FICTIONAL DEMO DATA)
+Date: Fri, 18 Dec 2026 11:20:00 +0800
+Content-Type: text/plain; charset=utf-8
+
+Hi People Ops,
+
+We are hiring David for a fixed term. All details below are fictional demo data.
+
+Name: David Lin Wei-Che
+Personal email: david.lin@mail.example
+ID: K110000003
+Entity: TW01
+Title: Accountant
+Department: Finance
+Cost centre: ADM
+Manager: daniel.chen@demo-group.example
+Start: 2027-01-04
+Type: Fixed-term, to cover a parental leave
+End date: 2027-06-30
+Time: Full-time
+Salary: NT$46,000 per month
+Bank: 822-0123-456789345
+
+Thanks,
+Daniel

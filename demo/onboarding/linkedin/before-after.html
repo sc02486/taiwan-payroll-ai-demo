@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+:root{--a:#B8322A;--at:#FBEDEA;--k:#2B2B2B;--paper:#F7F4EE;--band:#EAE5DC;--line:#E4E0D8;--mute:#6B6B6B;--ai:#3F5E8C;--ait:#E9EEF6;--rules:#5B6B3A;--rulest:#EEF1E4}
+*{box-sizing:border-box}body{margin:0;width:1200px;background:var(--paper);color:var(--k);font:18px/1.4 Inter,"Noto Sans TC",sans-serif}
+.pad{padding:44px 52px}
+h1{font:800 44px/1.1 "Inter Tight",sans-serif;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 28px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+h2{font:800 24px "Inter Tight",sans-serif;margin:0 0 14px;padding-bottom:8px;border-bottom:3px solid var(--k)}
+.after h2{border-color:var(--a)}
+ol{list-style:none;margin:0;padding:0;counter-reset:s}
+li{counter-increment:s;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;min-height:56px}
+li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--band);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+.before li{color:#555}
+.bad{color:var(--a);font-weight:700}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:6px;vertical-align:2px}
+.ai{background:var(--ait);color:var(--ai)}.rules{background:var(--rulest);color:var(--rules)}.human{background:var(--at);color:var(--a)}
+.foot{margin-top:18px;display:flex;justify-content:space-between;color:var(--mute);font-size:15px}
+.foot b{color:var(--k)}
+</style></head><body><div class="pad">
+<h1>Onboarding: before and after</h1>
+<p class="sub">From an offer email to HR, payroll and finance, with one set of approved data.</p>
+<div class="cols">
+<div class="before"><h2>Before</h2><ol>
+<li>Manager emails HR an offer in free text</li>
+<li>HR copies every value into the HR system by hand</li>
+<li>Missing details chased by email, <span class="bad">bank details sometimes by email</span></li>
+<li>Payroll keys the same person in again</li>
+<li>IT and the manager find out if someone remembers</li>
+<li><span class="bad">HR and payroll differences show up on payday</span></li>
+</ol></div>
+<div class="after"><h2>After</h2><ol>
+<li><span class="chip ai">AI</span>copies each value with the sentence it came from</li>
+<li><span class="chip rules">Rules</span>check every value, gaps, duplicates, hidden instructions, legal deadlines</li>
+<li><span class="chip ai">AI</span>words the missing-info message <span class="chip rules">Rules</span>decide what it asks <span class="chip human">Human</span>sends</li>
+<li><span class="chip human">Human</span>approves, edits or rejects on one page, with four-eyes rules</li>
+<li><span class="chip rules">Rules</span>one hire event feeds HRIS, contract template, payroll instruction and notices</li>
+<li><span class="chip human">Human</span>payroll approves the new hire <span class="chip rules">Rules</span>HRIS and payroll compared field by field</li>
+</ol></div>
+</div>
+<div class="foot"><span><b>AI never calculates pay, approves, or writes records.</b></span><span>Fictional data · simulation, no real systems</span></div>
+</div></body></html>

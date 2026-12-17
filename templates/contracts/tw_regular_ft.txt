@@ -1,0 +1,20 @@
+SIMULATION - fictional demo template, not legal advice. Filled by code from approved data; no AI wrote this text.
+
+EMPLOYMENT CONTRACT (INDEFINITE TERM, FULL-TIME)
+僱傭契約（不定期、全職）
+
+Employer 僱主: {entity_name} ({legal_entity})
+Employee 員工: {legal_name}
+
+1. Position 職位: {job_title}, {department} (cost centre {cost_centre}), reporting to {manager_name}.
+2. Start date 到職日: {hire_date}. This contract has no fixed end date. 本契約為不定期契約。
+3. Monthly base salary 月薪（底薪）: {monthly_base_salary}. This is the base salary only; allowances and overtime are paid
+   on top under the work rules. 月薪為底薪，不含津貼及加班費。
+4. Place of work 工作地點: the employer's {entity_name} offices in Taiwan, as assigned in the work rules.
+5. Working hours 工作時間: normal working hours of up to 8 hours a day and 40 hours a week, under the work rules.
+6. Pay day 發薪日: paid by bank transfer on the employer's monthly pay day; pay is calculated per the payroll calendar.
+7. Leave, insurance and pension follow the Labor Standards Act and the employer's work rules.
+   假期、保險及退休金依勞動基準法及僱主工作規則辦理。
+
+Signed for the employer 僱主簽署: ____________________   Date 日期: __________
+Signed by the employee 員工簽署: ____________________   Date 日期: __________

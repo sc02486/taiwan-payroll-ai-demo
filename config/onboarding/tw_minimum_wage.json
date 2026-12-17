@@ -1,0 +1,9 @@
+{
+  "note": "Taiwan monthly minimum wage by calendar year (TWD). Set each year by the Ministry of Labor under the Minimum Wage Act (最低工資法). Onboarding sends a full-time offer below it, or in a year not listed here, to a person. 2026 = 29,500 (already used by withholding, user-confirmed). 2027 = 30,900 (hourly 205), decided by the Minimum Wage Council on 2026-09-24 (Ministry of Labor press release in 2027_source), pending Executive Yuan approval at that date; user-confirmed 2026-12-17.",
+  "source": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0030028",
+  "monthly": {
+    "2026": "29500",
+    "2027": "30900"
+  },
+  "2027_source": "https://www.mol.gov.tw/1607/1632/1633/99195/post"
+}

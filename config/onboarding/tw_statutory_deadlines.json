@@ -1,0 +1,13 @@
+{
+  "note": "Statutory filings after a hire in Taiwan (user-confirmed). within_days counts the day of hire as day 1: 1 = on the day of hire, 3 = hire date + 2 days, 7 = hire date + 6 days. Calendar days; no postponement for holidays (simplification, see docs/decisions.md).",
+  "tasks": [
+    {"task": "Labour insurance enrolment", "within_days": 1, "basis": "Labour Insurance Act art. 11 (勞工保險條例第11條): on the day of hire",
+     "source": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0050001"},
+    {"task": "Occupational accident insurance enrolment", "within_days": 1, "basis": "Labor Occupational Accident Insurance and Protection Act art. 12 (職災保險法第12條): on the day of hire",
+     "source": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0050031"},
+    {"task": "National health insurance enrolment", "within_days": 3, "basis": "National Health Insurance Act art. 15 (全民健康保險法第15條): within 3 days",
+     "source": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0060001"},
+    {"task": "Labour pension contribution start", "within_days": 7, "basis": "Labor Pension Act art. 18 (勞工退休金條例第18條): within 7 days",
+     "source": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0030020"}
+  ]
+}

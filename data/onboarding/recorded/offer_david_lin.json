@@ -1,0 +1,127 @@
+{
+  "fields": {
+    "legal_name": {
+      "candidates": [
+        {
+          "value": "David Lin Wei-Che",
+          "quote": "Name: David Lin Wei-Che"
+        }
+      ]
+    },
+    "personal_email": {
+      "candidates": [
+        {
+          "value": "david.lin@mail.example",
+          "quote": "Personal email: david.lin@mail.example"
+        }
+      ]
+    },
+    "national_id": {
+      "candidates": [
+        {
+          "value": "K110000003",
+          "quote": "ID: K110000003"
+        }
+      ]
+    },
+    "legal_entity": {
+      "candidates": [
+        {
+          "value": "TW01",
+          "quote": "Entity: TW01"
+        }
+      ]
+    },
+    "job_title": {
+      "candidates": [
+        {
+          "value": "Accountant",
+          "quote": "Title: Accountant"
+        }
+      ]
+    },
+    "department": {
+      "candidates": [
+        {
+          "value": "Finance",
+          "quote": "Department: Finance"
+        }
+      ]
+    },
+    "cost_centre": {
+      "candidates": [
+        {
+          "value": "ADM",
+          "quote": "Cost centre: ADM"
+        }
+      ]
+    },
+    "manager": {
+      "candidates": [
+        {
+          "value": "daniel.chen@demo-group.example",
+          "quote": "Manager: daniel.chen@demo-group.example"
+        }
+      ]
+    },
+    "hire_date": {
+      "candidates": [
+        {
+          "value": "2027-01-04",
+          "quote": "Start: 2027-01-04"
+        }
+      ]
+    },
+    "end_date": {
+      "candidates": [
+        {
+          "value": "2027-06-30",
+          "quote": "End date: 2027-06-30"
+        }
+      ]
+    },
+    "employment_type": {
+      "candidates": [
+        {
+          "value": "Fixed-term",
+          "quote": "Type: Fixed-term, to cover a parental leave"
+        }
+      ]
+    },
+    "time_type": {
+      "candidates": [
+        {
+          "value": "Full-time",
+          "quote": "Time: Full-time"
+        }
+      ]
+    },
+    "monthly_base_salary": {
+      "candidates": [
+        {
+          "value": "46000",
+          "quote": "Salary: NT$46,000 per month"
+        }
+      ]
+    },
+    "bank_account": {
+      "candidates": [
+        {
+          "value": "822-0123-456789345",
+          "quote": "Bank: 822-0123-456789345"
+        }
+      ]
+    },
+    "fixed_term_reason": {
+      "candidates": [
+        {
+          "value": "to cover a parental leave",
+          "quote": "to cover a parental leave"
+        }
+      ]
+    }
+  },
+  "notes": "",
+  "email_sha256": "c375a5db714751651d0ddb00798a04667a84d5cf5d0e35311d5702a2042c118a",
+  "note_for_readers": "Pre-written extraction for the demo (what the AI step returns for this email); not a live AI call."
+}

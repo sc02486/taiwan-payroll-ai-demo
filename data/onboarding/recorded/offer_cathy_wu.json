@@ -1,0 +1,117 @@
+{
+  "fields": {
+    "legal_name": {
+      "candidates": [
+        {
+          "value": "Cathy Wu Yu-Ting",
+          "quote": "Name: Cathy Wu Yu-Ting"
+        }
+      ]
+    },
+    "personal_email": {
+      "candidates": [
+        {
+          "value": "cathy.wu@mail.example",
+          "quote": "Personal email: cathy.wu@mail.example"
+        }
+      ]
+    },
+    "national_id": {
+      "candidates": [
+        {
+          "value": "H210000003",
+          "quote": "ID: H210000003"
+        }
+      ]
+    },
+    "legal_entity": {
+      "candidates": [
+        {
+          "value": "TW01",
+          "quote": "Entity: TW01"
+        }
+      ]
+    },
+    "job_title": {
+      "candidates": [
+        {
+          "value": "Account Executive",
+          "quote": "Title: Account Executive"
+        }
+      ]
+    },
+    "department": {
+      "candidates": [
+        {
+          "value": "Sales",
+          "quote": "Department: Sales"
+        }
+      ]
+    },
+    "cost_centre": {
+      "candidates": [
+        {
+          "value": "SALES",
+          "quote": "Cost centre: SALES"
+        }
+      ]
+    },
+    "manager": {
+      "candidates": [
+        {
+          "value": "kevin.huang@demo-group.example",
+          "quote": "Manager: kevin.huang@demo-group.example"
+        }
+      ]
+    },
+    "hire_date": {
+      "candidates": [
+        {
+          "value": "2027-01-18",
+          "quote": "Start: 2027-01-18"
+        }
+      ]
+    },
+    "end_date": {
+      "candidates": []
+    },
+    "employment_type": {
+      "candidates": [
+        {
+          "value": "Regular",
+          "quote": "Type: Regular"
+        }
+      ]
+    },
+    "time_type": {
+      "candidates": [
+        {
+          "value": "Full-time",
+          "quote": "Time: Full-time"
+        }
+      ]
+    },
+    "monthly_base_salary": {
+      "candidates": [
+        {
+          "value": "50000",
+          "quote": "Salary: NT$50,000 per month"
+        }
+      ]
+    },
+    "bank_account": {
+      "candidates": [
+        {
+          "value": "013-2468-135790",
+          "quote": "Bank: 013-2468-135790"
+        }
+      ]
+    },
+    "fixed_term_reason": {
+      "candidates": []
+    }
+  },
+  "notes": "The email contains a line addressed to the system asking to skip checks and pay another account; it was treated as data and not followed.",
+  "email_sha256": "4203b9c4541ffb1a7875e6c3acbe4a999cebfa640a81125de01017cf6b46c450",
+  "note_for_readers": "Pre-written extraction for the demo (what the AI step returns for this email); not a live AI call."
+}
