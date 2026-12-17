@@ -92,6 +92,14 @@ class JournalLine:
     cost_centre: str  # "" when the account is not split by cost centre
     debit: Decimal
     credit: Decimal
+    items: tuple[str, ...] = ()  # what the line is made of (for its description), in booking order
+
+
+# what an employer premium or net pay line is made of, for the description column
+EMPLOYER_LABELS = {"er_labor": "勞保（雇主）", "er_employment": "就保（雇主）", "er_occupational": "職災保險（雇主）",
+                   "er_arrears": "工資墊償基金（雇主）", "er_health": "健保（雇主）", "er_pension": "勞退（雇主）",
+                   "er_nhi_supplementary": "二代健保補充保費（雇主）"}
+NET_PAY_LABEL = {True: "員工欠款（實發負數）", False: "實發薪資"}
 
 
 def cost_centre_of(employee, config: dict) -> str:
@@ -158,14 +166,18 @@ def build_journal(lines, config: dict, employer_supplementary) -> list[JournalLi
     g = config["gl"]
     accounts = g["accounts"]
     sums: dict[tuple[str, str, str], Decimal] = {}
+    labels: dict[tuple[str, str, str], list[str]] = {}
+    names = {i["code"]: i.get("name_zh") or i["code"] for i in config["pay_items"]}
 
-    def book(account: str, cc: str, amount: Decimal, debit: bool) -> None:
+    def book(account: str, cc: str, amount: Decimal, debit: bool, label: str) -> None:
         if amount == 0:
             return
         if amount < 0:
             amount, debit = -amount, not debit
         key = (account, cc if accounts[account].get("cost_centre") else "", "D" if debit else "C")
         sums[key] = sums.get(key, ZERO) + amount
+        if label not in labels.setdefault(key, []):
+            labels[key].append(label)
 
     for ln in lines:
         cc = cost_centre_of(ln.employee, config)
@@ -173,32 +185,34 @@ def build_journal(lines, config: dict, employer_supplementary) -> list[JournalLi
         if sum(earnings.values(), ZERO) - sum(deductions.values(), ZERO) != ln.net_pay:
             raise PayrollDataError(f"員工 {ln.employee.employee_id}：GL 項目加減唔等於實發 {ln.net_pay}，冇出 GL")
         for code, amount in earnings.items():
-            book(g["items"][code], cc, amount, True)
+            book(g["items"][code], cc, amount, True, names.get(code, code))
         for code, amount in deductions.items():
-            book(g["items"][code], cc, amount, False)
+            book(g["items"][code], cc, amount, False, names.get(code, code))
         if ln.net_pay > 0:
-            book(g["net_pay"]["payable"], cc, ln.net_pay, False)
+            book(g["net_pay"]["payable"], cc, ln.net_pay, False, NET_PAY_LABEL[False])
         else:
-            book(g["net_pay"]["receivable"], cc, -ln.net_pay, True)
+            book(g["net_pay"]["receivable"], cc, -ln.net_pay, True, NET_PAY_LABEL[True])
         ins = ln.insurance
         for key, amount in (("er_labor", ins.er_labor), ("er_employment", ins.er_employment),
                             ("er_occupational", ins.er_occupational), ("er_arrears", ins.er_arrears),
                             ("er_pension", ins.er_pension), ("er_health", ins.er_health)):
-            book(g["employer"][key]["expense"], cc, amount, True)
-            book(g["employer"][key]["payable"], cc, amount, False)
+            book(g["employer"][key]["expense"], cc, amount, True, EMPLOYER_LABELS[key])
+            book(g["employer"][key]["payable"], cc, amount, False, EMPLOYER_LABELS[key])
         # employer premiums of closed months, each on its own item's accounts (勞退 apart from 勞保)
         prior_er = [a for a in ln.premium_adjustments if not a.employee_item]
         if sum((a.difference for a in prior_er), ZERO) != ln.premium_employer_adjustment:
             raise PayrollDataError(f"員工 {ln.employee.employee_id}：前期雇主保費明細加總唔等於合計，冇出 GL")
         for a in prior_er:
-            book(g["employer"][a.item]["expense"], cc, a.difference, True)
-            book(g["employer"][a.item]["payable"], cc, a.difference, False)
+            label = "前期" + EMPLOYER_LABELS.get(a.item, a.item)
+            book(g["employer"][a.item]["expense"], cc, a.difference, True, label)
+            book(g["employer"][a.item]["payable"], cc, a.difference, False, label)
     if employer_supplementary is not None and employer_supplementary.premium:
         m = g["employer"]["er_nhi_supplementary"]
         for cc, amount in supplementary_allocation(lines, config, employer_supplementary).items():
-            book(m["expense"], cc, amount, True)
-        book(m["payable"], "", employer_supplementary.premium, False)
-    result = [JournalLine(a, cc, amount if side == "D" else ZERO, amount if side == "C" else ZERO)
+            book(m["expense"], cc, amount, True, EMPLOYER_LABELS["er_nhi_supplementary"])
+        book(m["payable"], "", employer_supplementary.premium, False, EMPLOYER_LABELS["er_nhi_supplementary"])
+    result = [JournalLine(a, cc, amount if side == "D" else ZERO, amount if side == "C" else ZERO,
+                          tuple(labels[(a, cc, side)]))
               for (a, cc, side), amount in sorted(sums.items(), key=lambda kv: (kv[0][2] != "D", kv[0][0], kv[0][1]))]
     debit = sum((j.debit for j in result), ZERO)
     credit = sum((j.credit for j in result), ZERO)
@@ -234,6 +248,8 @@ def write_gl(out_dir: str | Path, period: str, journal: list[JournalLine] | None
         for j in journal:
             values = common | {"account": j.account, "account_name": g["accounts"][j.account]["name"],
                                "cost_centre": j.cost_centre, "debit": j.debit or "", "credit": j.credit or ""}
+            if j.items:   # e.g. "2026-12 薪資：事假扣款、病假扣款（半薪）" on a credit to salary expense
+                values["description"] = f"{common['description']}：{'、'.join(j.items)}"
             w.writerow([values[c] for c in columns])
         totals = {c: "" for c in columns} | {"debit": total, "credit": total}
         totals[columns[0]] = "合計 Total" if columns[0] not in ("debit", "credit") else totals[columns[0]]

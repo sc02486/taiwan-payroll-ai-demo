@@ -60,6 +60,9 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .next button{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 20px;border-radius:8px;border:0;background:var(--y);color:var(--k);cursor:pointer}
 .tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .tot div{background:var(--k);border-radius:8px;padding:8px 10px}
+.glitems{color:var(--mute);font-size:12px;line-height:1.4}
+#gl td:nth-child(2){white-space:normal;min-width:6em}
+#gl td:nth-child(2) .glitems{display:block;white-space:normal}
 .tot span{font-size:13px;color:#cfcfcf;display:block}
 .tot strong{font:800 clamp(18px,2vw,24px)/1.2 "Inter Tight",sans-serif;color:var(--y)}
 .sub{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -78,17 +81,9 @@ tfoot td{font-weight:800;border-bottom:0;background:var(--y)}
 .why article{border-top:4px solid var(--k);padding-top:14px}
 .why h3{font-size:22px;margin-bottom:8px;font-weight:900}
 .why p{margin:0;color:#2a2a2a}
-.scope h2{font-size:clamp(26px,2.8vw,36px);margin-bottom:16px;font-weight:900}
-.scope .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,40px)}
-.scope h3{display:inline-block;background:var(--k);color:var(--y);padding:2px 10px;border-radius:4px;font-size:18px;margin-bottom:8px}
-.scope .todo h3{background:var(--red);color:#fff}
-.scope ul{margin:0;padding-left:1.2em}
-.scope li{margin:4px 0}
-.scope li::marker{color:var(--k)}
-.scope .todo li::marker{color:var(--red)}
 footer{background:var(--k);color:#bdbdbd;font-size:14px;border-top:4px solid var(--y)}
 footer p{margin:4px 0}
-@media(max-width:900px){.hero .wrap,.why .wrap,.scope .cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.hero .wrap,.why .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.tot{grid-template-columns:repeat(2,minmax(0,1fr))}.steps button{font-size:13px;padding:8px 4px}.pane{padding:14px}table{font-size:13px}}
 @media(prefers-reduced-motion:no-preference){.pane{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 .pane{min-height:520px}
@@ -175,8 +170,6 @@ tfoot td{background:var(--tot)}
 .why{border-top:1px solid var(--line)}
 .why article{border-top:1px solid var(--k)}
 .why p{color:#444}
-.scope h3{background:none;color:var(--k);padding:0;border-bottom:2px solid var(--k)}
-.scope .todo h3{background:none;color:var(--a);border-bottom-color:var(--a)}
 footer{border-top:1px solid var(--line)}
 footer a{color:var(--a)}
 </style>
@@ -193,7 +186,7 @@ footer a{color:var(--a)}
 <section class="band hero"><div class="wrap">
   <div>
     <h1><span class="zh">客戶 email<br>到<mark>入帳</mark>，<br>一個月走一次</span><span class="en">Client email<br>to <mark>closed</mark><br>payroll</span></h1>
-    <p class="zh">AI 只負責抄錄客戶指令；每一分錢由經測試的程式計算，有問題的指令程式會擋下並講原因，人批准先生效。客戶可以無限次改、無限次試算，每次都留版本。</p>
+    <p class="zh">AI 只負責抄錄客戶指令；每一分錢由經測試的程式計算，有問題的指令由程式擋下並說明原因，經人工核准後才生效。客戶可無限次修改、無限次試算，每次都保留版本。</p>
     <p class="en">AI only transcribes the client's instructions. Every dollar is computed by tested code; anything wrong is stopped with the reason, and nothing counts until a person approves. The client can change and re-run as often as needed, and every run is kept as a version.</p>
     <div class="figs">
       <div><strong id="f-tests"></strong><span class="zh">自動測試</span><span class="en">automated tests</span></div>
@@ -209,7 +202,7 @@ footer a{color:var(--a)}
       <button role="tab" id="t2" aria-selected="false" aria-controls="p2"><b>2</b><span class="zh">AI 抄錄・程式檢查</span><span class="en">AI reads · code checks</span></button>
       <button role="tab" id="t3" aria-selected="false" aria-controls="p3"><b>3</b><span class="zh">試算・再試算</span><span class="en">Trial runs</span></button>
       <button role="tab" id="t4" aria-selected="false" aria-controls="p4"><b>4</b><span class="zh">薪資清冊</span><span class="en">Register</span></button>
-      <button role="tab" id="t5" aria-selected="false" aria-controls="p5"><b>5</b><span class="zh">中英文糧單</span><span class="en">Payslips</span></button>
+      <button role="tab" id="t5" aria-selected="false" aria-controls="p5"><b>5</b><span class="zh">中英文薪資單</span><span class="en">Payslips</span></button>
       <button role="tab" id="t6" aria-selected="false" aria-controls="p6"><b>6</b><span class="zh">入帳・輸出</span><span class="en">Close · outputs</span></button>
     </div>
 
@@ -222,18 +215,18 @@ footer a{color:var(--a)}
       <div class="next"><button data-go="3"><span class="zh">試算 →</span><span class="en">Trial run →</span></button></div></div>
 
     <div class="pane" id="p3" role="tabpanel" hidden><div class="vers" id="vers"></div>
-      <h3 style="font-size:16px;margin:0 0 6px"><span class="zh">第二封信之後，v1 → v2 改咗乜（逐格比較）</span><span class="en">After the second email: what changed from v1 to v2 (cell by cell)</span></h3>
+      <h3 style="font-size:16px;margin:0 0 6px"><span class="zh">第二封信之後，v1 → v2 改了什麼（逐格比較）</span><span class="en">After the second email: what changed from v1 to v2 (cell by cell)</span></h3>
       <div class="scroll"><table class="chg"><thead><tr><th><span class="zh">員工</span><span class="en">Employee</span></th><th><span class="zh">欄位</span><span class="en">Column</span></th><th>v1</th><th>v2</th></tr></thead><tbody id="chg"></tbody></table></div>
-      <p class="note"><span class="zh">客戶可以無限次改指令、無限次試算；每次輸出（清冊、糧單、轉帳檔、GL）都存成新版本並記指紋，舊版本永不覆蓋。</span><span class="en">The client can change instructions and re-run without limit; every run's files (register, payslips, bank file, GL) are kept as a new fingerprinted version, never overwritten.</span></p>
-      <div class="next"><button data-go="4"><span class="zh">睇清冊 →</span><span class="en">See the register →</span></button></div></div>
+      <p class="note"><span class="zh">客戶可無限次修改指令、無限次試算；每次輸出（清冊、薪資單、轉帳檔、GL）都存為新版本並記錄指紋，舊版本永不覆蓋。</span><span class="en">The client can change instructions and re-run without limit; every run's files (register, payslips, bank file, GL) are kept as a new fingerprinted version, never overwritten.</span></p>
+      <div class="next"><button data-go="4"><span class="zh">查看清冊 →</span><span class="en">See the register →</span></button></div></div>
 
     <div class="pane" id="p4" role="tabpanel" hidden>
       <div class="inputs" id="inputs"></div>
       <div class="scroll"><table class="reg" id="reg"></table></div>
       <div class="recon" id="recon"></div>
-      <p class="note"><span class="zh">同一份清冊亦出 Excel（凍結欄、按成本中心小計、第二頁應稅／免稅）同橫向 A4 PDF；寫完程式會讀返檔案逐格核對。</span><span class="en">The same register is also produced as Excel (frozen panes, cost-centre subtotals, a taxable/tax-free sheet) and landscape A4 PDF; the program reads each file back and checks every total.</span></p>
+      <p class="note"><span class="zh">同一份清冊也會產出 Excel（凍結窗格、依成本中心小計、第二頁為應稅／免稅明細）及橫向 A4 PDF；產出後程式會重新讀取檔案逐格核對。</span><span class="en">The same register is also produced as Excel (frozen panes, cost-centre subtotals, a taxable/tax-free sheet) and landscape A4 PDF; the program reads each file back and checks every total.</span></p>
       <div class="slip" style="max-height:320px"><img id="regimg" alt="Page 1 of the PDF payroll register"></div>
-      <div class="next"><button data-go="5"><span class="zh">睇糧單 →</span><span class="en">See payslips →</span></button></div></div>
+      <div class="next"><button data-go="5"><span class="zh">查看薪資單 →</span><span class="en">See payslips →</span></button></div></div>
 
     <div class="pane" id="p5" role="tabpanel" hidden>
       <div class="sub" role="group" aria-label="Payslip">
@@ -241,7 +234,7 @@ footer a{color:var(--a)}
         <button data-s="bonus" aria-pressed="false"><span class="zh">陳志明：年終獎金</span><span class="en">E001: year-end bonus</span></button>
       </div>
       <div class="slip"><img id="slipimg" alt="Bilingual payslip of a fictional employee"></div>
-      <p class="note"><span class="zh">糧單有年度累計（按出糧日年度，同扣繳憑單一樣），並講明邊個月未計、點解。</span><span class="en">Payslips show year to date by pay-date year (as on the tax certificate), and say which months are not included and why.</span></p>
+      <p class="note"><span class="zh">薪資單附年度累計（依發薪日所屬年度，與扣繳憑單一致），並註明哪些月份未計入及原因。</span><span class="en">Payslips show year to date by pay-date year (as on the tax certificate), and say which months are not included and why.</span></p>
       <div class="next"><button data-go="6"><span class="zh">入帳 →</span><span class="en">Close →</span></button></div></div>
 
     <div class="pane" id="p6" role="tabpanel" hidden>
@@ -252,15 +245,15 @@ footer a{color:var(--a)}
 </div></section>
 
 <section class="band feat"><div class="wrap">
-  <h2><span class="zh">呢個示範入面做到嘅特別情況</span><span class="en">Special cases handled in this demo</span></h2>
+  <h2><span class="zh">本示範處理的特殊情況</span><span class="en">Special cases handled in this demo</span></h2>
   <article><h3><span class="zh">加班超過 46 小時</span><span class="en">Overtime over 46 hours</span></h3><p><span class="zh">頭 2 小時 ×4/3、之後 ×5/3；每月 46 小時內免稅，超出部分自動轉應稅並在清冊標示。</span><span class="en">First 2 hours ×4/3, then ×5/3; up to 46 hours a month tax-free, the rest moves to taxable and is flagged.</span></p></article>
   <article><h3><span class="zh">伙食費免稅額</span><span class="en">Tax-free meal allowance</span></h3><p><span class="zh">每月 3,000 免稅；請假日按比例轉應稅（例：請 1 日事假，100 元轉應稅）。</span><span class="en">3,000 a month tax-free; leave days move a share to taxable (one day's leave: 100 becomes taxable).</span></p></article>
-  <article><h3><span class="zh">漏報上月病假</span><span class="en">Last month's sick leave reported late</span></h3><p><span class="zh">11 月已入帳唔改；12 月自動出前期調整，扣返半薪。</span><span class="en">Closed November stays as is; December carries a prior-period adjustment for the half-pay sick day.</span></p></article>
-  <article><h3><span class="zh">追回多發工資</span><span class="en">Recovering overpaid wages</span></h3><p><span class="zh">要寫明員工同意先接受；歸返原本月份計勞健保，扣繳列明要更正邊個年度。</span><span class="en">Accepted only with written employee consent; counted back to the original month for insurance, with the tax year to correct noted.</span></p></article>
+  <article><h3><span class="zh">漏報上月病假</span><span class="en">Last month's sick leave reported late</span></h3><p><span class="zh">11 月已入帳不再更動；12 月自動產生前期調整，扣回半薪。</span><span class="en">Closed November stays as is; December carries a prior-period adjustment for the half-pay sick day.</span></p></article>
+  <article><h3><span class="zh">追回多發工資</span><span class="en">Recovering overpaid wages</span></h3><p><span class="zh">須寫明員工同意才受理；歸回原月份計算勞健保，扣繳註明應更正的年度。</span><span class="en">Accepted only with written employee consent; counted back to the original month for insurance, with the tax year to correct noted.</span></p></article>
   <article><h3><span class="zh">月尾離職、月中到職</span><span class="en">Leavers and mid-month joiners</span></h3><p><span class="zh">按日計薪、保費按日數；津貼按比例；離職後才發的獎金不再扣勞健保。</span><span class="en">Pay and insurance by days; allowances pro rata; a bonus paid after leaving carries no insurance.</span></p></article>
-  <article><h3><span class="zh">AI 抄錯都唔怕</span><span class="en">Safe from AI mistakes</span></h3><p><span class="zh">原文冇出現嘅金額、搵唔到嘅員工、系統唔計嘅假別、經 email 寄嚟嘅加班：全部擋下，講明原因。</span><span class="en">Amounts not in the email, unknown people, leave types not paid by the system, overtime by email: all stopped, with the reason.</span></p></article>
-  <article><h3><span class="zh">清冊對得上銀行同 GL</span><span class="en">Register agrees with bank and GL</span></h3><p><span class="zh">實發 = 轉帳 + 負數轉待扣 + 未入檔；雇主二代健保按成本中心分攤，同 GL 一致。</span><span class="en">Net = transfers + negatives carried + not filed; employer NHI supplementary shared by cost centre, as in GL.</span></p></article>
-  <article><h3><span class="zh">四眼原則</span><span class="en">Four-eyes control</span></h3><p><span class="zh">指令同客戶設定修改都要人批准；改設定要另一人審批並留下防改動紀錄。</span><span class="en">Instructions and client setting changes need a person's approval; setting changes need a second person and leave a tamper-evident trail.</span></p></article>
+  <article><h3><span class="zh">不怕 AI 抄錯</span><span class="en">Safe from AI mistakes</span></h3><p><span class="zh">原文未出現的金額、主檔查無的員工、系統不計算的假別、經 email 寄來的加班：全部擋下並說明原因。</span><span class="en">Amounts not in the email, unknown people, leave types not paid by the system, overtime by email: all stopped, with the reason.</span></p></article>
+  <article><h3><span class="zh">清冊與銀行、GL 完全相符</span><span class="en">Register agrees with bank and GL</span></h3><p><span class="zh">實發 = 轉帳 + 負數轉待扣 + 未入檔；雇主二代健保依成本中心分攤，與 GL 一致。</span><span class="en">Net = transfers + negatives carried + not filed; employer NHI supplementary shared by cost centre, as in GL.</span></p></article>
+  <article><h3><span class="zh">四眼原則</span><span class="en">Four-eyes control</span></h3><p><span class="zh">指令與客戶設定變更都須經人工核准；變更設定須由另一人審批，並留下防竄改紀錄。</span><span class="en">Instructions and client setting changes need a person's approval; setting changes need a second person and leave a tamper-evident trail.</span></p></article>
 </div></section>
 
 <section class="band why"><div class="wrap">
@@ -279,22 +272,6 @@ footer a{color:var(--a)}
     <p class="zh">費率表與規則附勞動部、勞保局、健保署、財政部與全國法規資料庫連結，由人確認後才採用。</p>
     <p class="en">Rates and rules link to the Ministry of Labor, Bureau of Labor Insurance, NHI Administration, Ministry of Finance and the national law database, adopted only after a person confirms.</p>
   </article>
-</div></section>
-
-<section class="band scope"><div class="wrap">
-  <h2><span class="zh">目前做到哪裡</span><span class="en">Where it stands</span></h2>
-  <div class="cols">
-    <div>
-      <h3><span class="zh">已完成</span><span class="en">Done</span></h3>
-      <ul class="zh"><li>月薪、到離職按日計、事假病假、前期調整</li><li>固定津貼、加班費、伙食費及加班費免稅額</li><li>勞保、就保、職災、勞退、健保</li><li>薪資扣繳與二代健保補充保費</li><li>再入職（一人多段任職）</li><li>設定版本、生效月份、雙人審批</li><li>銀行轉帳檔（TXT 與 ISO 20022）、會計分錄</li><li>專業薪資清冊（Excel＋PDF）、中英文糧單連年度累計</li><li>AI 讀取 email 與 Excel 指令</li></ul>
-      <ul class="en"><li>Monthly pay, pro-rata joiners and leavers, personal and sick leave, prior-period corrections</li><li>Fixed allowances, overtime, tax-free meal and overtime limits</li><li>Labour, employment, occupational accident insurance, pension, health insurance</li><li>Salary withholding tax and NHI supplementary premium</li><li>Rehires (several spells per person)</li><li>Versioned settings with effective months and two-person approval</li><li>Bank files (TXT and ISO 20022), general ledger</li><li>Professional register (Excel + PDF), bilingual payslips with year to date</li><li>AI reading of email and Excel instructions</li></ul>
-    </div>
-    <div class="todo">
-      <h3><span class="zh">尚未處理</span><span class="en">Not yet</span></h3>
-      <ul class="zh"><li>勞健保特殊身分（65 歲以上、外籍移工、部分工時、補助）</li><li>勞保傷病給付、住院病假</li><li>國定假日／例假日加班、補休、三個月加班上限</li><li>民國 116 年扣繳稅額表與健保表（公告後加入；未有官方表前不估算）</li><li>正式登入與電子簽署、多客戶</li></ul>
-      <ul class="en"><li>Special insurance statuses (65+, migrant workers, part-time, subsidies)</li><li>Labour insurance sickness benefit, hospital sick leave</li><li>Overtime on holidays and regular days off, time off in lieu, the 3-month overtime cap</li><li>2027 withholding and health tables (added once published; no estimates until then)</li><li>Real sign-in and e-signatures, multiple clients</li></ul>
-    </div>
-  </div>
 </div></section>
 
 <footer class="band"><div class="wrap">
@@ -321,9 +298,9 @@ const EN = {
   '蔡宗翰 12/23 病假半天': 'Half-day sick leave on 23 Dec, Tsai Tsung-han (E009)',
   '鄭詩涵 12 月到職獎金': 'Sign-on bonus 3,000, Cheng Shih-han (E010)',
   '需要人手：加班／津貼要人手輸入加班表或津貼表': 'Needs a person: overtime and allowances are keyed into the overtime sheet, not taken from email',
-  '姓名 陳大文 喺員工主檔搵唔到': 'No employee named 陳大文 in the employee master',
+  '員工主檔查無姓名 陳大文': 'No employee named 陳大文 in the employee master',
   '需要人手：特休：系統只計事假、病假': 'Needs a person: annual leave; the system pays personal and sick leave only',
-  '假別唔啱（None）：系統只計事假、病假，其他假要人手': 'Leave type not handled: only personal and sick leave; others by hand',
+  '假別不符（None）：系統只計算事假、病假，其他假別需人工處理': 'Leave type not handled: only personal and sick leave; others by hand',
 };
 const ZH = {
   '需要人手：加班／津貼要人手輸入加班表或津貼表': '需要人手：加班／津貼要人手輸入加班表或津貼表',
@@ -390,10 +367,10 @@ const col = h => tot[R.headers.findIndex(x => x.startsWith(h))];
 $('tot').innerHTML = [['應發合計', 'Gross pay', col('應發合計')], ['扣項合計', 'Deductions', col('扣項合計')], ['實發合計', 'Net pay', col('實發金額')], ['雇主負擔', 'Employer cost', col('雇主負擔合計')]]
   .map(([z, e, v]) => `<div><span><span class="zh">${z}</span><span class="en">${e}</span></span><strong>${n(v)}</strong></div>`).join('');
 const GLEN = {'薪資支出':'Salaries','保險費':'Insurance','退休金':'Pension','應付薪資':'Salaries payable','應付保險費':'Insurance payable','應付退休金':'Pension payable','代扣款項':'Amounts withheld','代扣所得稅':'Income tax withheld'};
-$('gl').innerHTML = D.gl.map(g => `<tr><td>${esc(g.account)}</td><td><span class="zh">${esc(g.name)}</span><span class="en">${esc(GLEN[g.name] || g.name)}</span></td><td>${g.debit ? n(g.debit) : ''}</td><td>${g.credit ? n(g.credit) : ''}</td></tr>`).join('');
+$('gl').innerHTML = D.gl.map(g => `<tr><td>${esc(g.account)}</td><td><span class="zh">${esc(g.name)}</span><span class="en">${esc(GLEN[g.name] || g.name)}</span>${(g.items || []).length ? `<br><small class="glitems"><span class="zh">${esc(g.items.join('、'))}</span><span class="en">${esc((g.items_en || g.items).join(', '))}</span></small>` : ''}</td><td>${g.debit ? n(g.debit) : ''}</td><td>${g.credit ? n(g.credit) : ''}</td></tr>`).join('');
 const dr = D.gl.reduce((a, g) => a + g.debit, 0), cr = D.gl.reduce((a, g) => a + g.credit, 0);
 $('glf').innerHTML = `<tr><td></td><td><span class="zh">借貸平衡</span><span class="en">Balanced</span></td><td>${n(dr)}</td><td>${n(cr)}</td></tr>`;
-$('files').innerHTML = `<span class="zh">入帳一次過產出 ${D.files.length} 個檔案：薪資清冊（CSV／Excel／PDF）、每人糧單 PDF、銀行轉帳檔（TXT 與 ISO 20022）、GL 分錄、扣繳明細、二代健保明細、前期調整明細，全部入版本 v${D.versions.length} 並記 SHA-256 指紋。</span><span class="en">Closing produces ${D.files.length} files at once: register (CSV / Excel / PDF), a PDF payslip per person, bank files (TXT and ISO 20022), GL journal, withholding, NHI supplementary and prior-adjustment reports, all kept as version v${D.versions.length} with SHA-256 fingerprints.</span>`;
+$('files').innerHTML = `<span class="zh">入帳一次產出 ${D.files.length} 個檔案：薪資清冊（CSV／Excel／PDF）、每人薪資單 PDF、銀行轉帳檔（TXT 與 ISO 20022）、GL 分錄、扣繳明細、二代健保明細、前期調整明細，全部存入版本 v${D.versions.length} 並記 SHA-256 指紋。</span><span class="en">Closing produces ${D.files.length} files at once: register (CSV / Excel / PDF), a PDF payslip per person, bank files (TXT and ISO 20022), GL journal, withholding, NHI supplementary and prior-adjustment reports, all kept as version v${D.versions.length} with SHA-256 fingerprints.</span>`;
 
 function step(k) {
   for (let x = 1; x <= 6; x++) { $('t' + x).setAttribute('aria-selected', String(x === k)); $('p' + x).hidden = x !== k; }

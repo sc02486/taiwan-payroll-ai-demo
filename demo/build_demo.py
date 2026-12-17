@@ -38,6 +38,13 @@ from payroll.calculate import load_config, main as payroll_main  # noqa: E402
 from payroll.work_calendar import WorkCalendar  # noqa: E402
 
 DEMO = ROOT / "demo"
+# English for the GL descriptions that are not pay items (employer premiums, net pay); see payroll/gl.py
+GL_LABELS_EN = {"勞保（雇主）": "Labour insurance (employer)", "就保（雇主）": "Employment insurance (employer)",
+                "職災保險（雇主）": "Occupational accident insurance (employer)",
+                "工資墊償基金（雇主）": "Wage arrears fund (employer)", "健保（雇主）": "Health insurance (employer)",
+                "勞退（雇主）": "Labour pension (employer)",
+                "二代健保補充保費（雇主）": "NHI supplementary premium (employer)",
+                "實發薪資": "Net pay", "員工欠款（實發負數）": "Owed by employee (negative net pay)"}
 SITE = DEMO / "site"
 SHOTS = DEMO / "shots"
 EMPTY = {k: None for k in ins.INSTRUCTION_SCHEMA["properties"]["instructions"]["items"]["required"]}
@@ -197,14 +204,24 @@ def main() -> None:
     with open(out / "gl_journal_2026-12.csv", encoding="utf-8-sig", newline="") as f:
         f.readline()
         gl = list(csv.DictReader(f))
+    # one row per account and side (an account with both, such as salary expense less leave deducted,
+    # shows two rows), with what each row is made of from the GL description column
+    english = {i["name_zh"]: i["name_en"] for i in config["pay_items"]} | GL_LABELS_EN
     accounts = {}
     for r in gl:
         if not (r.get("科目代碼 Account") or "").strip():
             continue  # the total line
-        key = (r["科目代碼 Account"], r["科目名稱 Account Name"])
-        d, c = accounts.get(key, (0, 0))
-        accounts[key] = (d + int(r["借方 Debit"] or 0), c + int(r["貸方 Credit"] or 0))
-    gl_lines = [{"account": a, "name": n, "debit": d, "credit": c} for (a, n), (d, c) in accounts.items()]
+        debit, credit = int(r["借方 Debit"] or 0), int(r["貸方 Credit"] or 0)
+        key = (r["科目代碼 Account"], r["科目名稱 Account Name"], "D" if debit else "C")
+        row = accounts.setdefault(key, {"amount": 0, "items": []})
+        row["amount"] += debit or credit
+        for item in r["摘要 Description"].partition("：")[2].split("、"):
+            if item and item not in row["items"]:
+                row["items"].append(item)
+    gl_lines = [{"account": a, "name": n, "debit": v["amount"] if side == "D" else 0,
+                 "credit": v["amount"] if side == "C" else 0, "items": v["items"],
+                 "items_en": [english.get(i, i) for i in v["items"]]}
+                for (a, n, side), v in accounts.items()]
     versions = rows(out / "versions_2026-12" / "log.csv")
     version_rows = [{"version": v["version"], "type": v["run_type"], "action": v["action"], "net": v["net_total"],
                      "at": v["recorded_at"]} for v in versions]

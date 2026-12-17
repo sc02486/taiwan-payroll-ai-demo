@@ -969,7 +969,7 @@ def write_withholding_report(path: str | Path, lines: list[PayLine], config: dic
         writer.writerow(["員工編號 Employee ID", "姓名 Name", "居住身份 Residency", "扣繳方式 Method",
                          "配偶及受扶養人數 Dependants", "按月薪資 Monthly Pay", "按月扣繳 Monthly Tax",
                          "非每月薪資 Non-monthly Pay", "非每月扣繳 Non-monthly Tax", "扣繳合計 Total Tax",
-                         "出糧日 Pay Date", "繳稅期限 Payment Deadline", "追回已發薪資 Wages Recovered"])
+                         "發薪日 Pay Date", "繳稅期限 Payment Deadline", "追回已發薪資 Wages Recovered"])
         for ln in lines:
             w = ln.withholding
             non_res = w.residency == "non_resident"

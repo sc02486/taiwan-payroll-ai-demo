@@ -277,7 +277,7 @@ SYSTEM_PROMPT = """你係台灣薪資外判公司嘅助手，負責將客戶 ema
   原文要寫明員工同意，冇寫就 needs_human 寫「冇寫員工同意」。
 - 更正之前嘅指令（例如「獎金改為 6000」「取消」）：照抄成新指令，description 寫明係更正，needs_human 寫「更正之前指令」。
 - 加班（例如「12/10 加班 3 小時」）同固定津貼改動（職務加給、交通津貼、伙食津貼）：唔可以當付款指令（唔好填 BONUS 或 BACK_PAY），
-  type 填 config_change，description 同 source 照抄，needs_human 寫「加班／津貼要人手輸入加班表或津貼表」（暫時未自動寫入）。
+  type 填 config_change，description 同 source 照抄，needs_human 寫「加班／津貼須由人工輸入加班表或津貼表」（暫時未自動寫入）。
 - 設定改動（例如改出糧日、加薪資項目）同入帳指示（例如「12 月可以入帳」）只填 description 同 source。
 - 冇指令就回覆空清單。"""
 
@@ -363,7 +363,7 @@ def _date(value, label, problems) -> date | None:
             return date.fromisoformat(text)
         except ValueError:
             pass
-    problems.append(f"{label}日期格式唔啱（{value!r}，要 YYYY-MM-DD）")
+    problems.append(f"{label}日期格式不正確（{value!r}，應為 YYYY-MM-DD）")
     return None
 
 
@@ -375,7 +375,7 @@ def _month(value, label, problems) -> str | None:
             return text
         except (PayrollDataError, ValueError):
             pass
-    problems.append(f"{label}月份格式唔啱（{value!r}，要 YYYY-MM）")
+    problems.append(f"{label}月份格式不正確（{value!r}，應為 YYYY-MM）")
     return None
 
 
@@ -384,7 +384,7 @@ def _open(ctx, month: str, what: str, problems: list) -> None:
     if month in ctx.closed:
         problems.append(f"{month} 已入帳，{what}")
     elif ctx.open_month and month < ctx.open_month:
-        problems.append(f"{month} 早過系統第一個入帳月份，唔會計，{what}")
+        problems.append(f"{month} 早於系統第一個入帳月份，不會計算，{what}")
 
 
 _UNSAFE_START = ("=", "+", "-", "@", "\t", "\r")
@@ -399,18 +399,18 @@ def safe_cell(value) -> str:
 def _money(value, label, source, problems, places: int) -> Decimal | None:
     """An amount the client wrote: a number (or 「2萬」 turned into one by Python) that is in the source."""
     if value in (None, ""):
-        problems.append(f"需要人手：{label}冇填（原文冇寫數字，AI 唔可以自己計）")
+        problems.append(f"需人工處理：{label}未填（原文未寫數字，AI 不得自行計算）")
         return None
     found = numbers_in(str(value))
     if len(found) != 1:
-        problems.append(f"{label} {value!r} 唔係一個數字")
+        problems.append(f"{label} {value!r} 不是數字")
         return None
     amount = Decimal(format(found.pop(), "f"))  # 2E+4 shown as 20000
     if not amount_in_source(amount, source):
-        problems.append(f"需要人手：{label} {amount} 唔喺原文出現（AI 唔可以自己計金額）")
+        problems.append(f"需人工處理：{label} {amount} 未出現在原文（AI 不得自行計算金額）")
         return None
     if amount == 0:
-        problems.append(f"{label}唔可以係 0")
+        problems.append(f"{label}不可為 0")
     if amount != amount.quantize(Decimal(1).scaleb(-places), rounding="ROUND_DOWN"):
         problems.append(f"{label} {amount} 小數位多過設定檔捨入規則（{places} 位）")
     return amount
@@ -420,10 +420,10 @@ def _days(value, label, problems, allowed=("0.5", "1")) -> Decimal | None:
     try:
         d = Decimal(str(value))
     except (InvalidOperation, TypeError):
-        problems.append(f"{label}日數唔啱（{value!r}）")
+        problems.append(f"{label}日數不正確（{value!r}）")
         return None
     if d not in {Decimal(a) for a in allowed}:
-        problems.append(f"{label}日數只可以係 {' 或 '.join(allowed)}（而家 {value}）")
+        problems.append(f"{label}日數只可為 {' 或 '.join(allowed)}（目前為 {value}）")
         return None
     return d
 
@@ -434,16 +434,16 @@ def resolve_employee(instr: dict, ctx: Context, problems: list) -> object | None
     if emp_id:
         emp = ctx.employees.get(emp_id)
         if emp is None:
-            problems.append(f"員工編號 {emp_id} 唔喺員工主檔（搵唔到）")
+            problems.append(f"員工編號 {emp_id} 不在員工主檔（查無此人）")
         elif name and name != emp.name:
-            problems.append(f"員工編號 {emp_id} 喺主檔叫 {emp.name}，原文寫 {name}，要人手確認")
+            problems.append(f"員工編號 {emp_id} 在主檔名為 {emp.name}，原文寫 {name}，需人工確認")
         return emp
     if not name:
-        problems.append("冇員工編號亦冇姓名")
+        problems.append("無員工編號亦無姓名")
         return None
     matches = [e for e in ctx.employees.values() if e.name == name]
     if not matches:
-        problems.append(f"姓名 {name} 喺員工主檔搵唔到")
+        problems.append(f"員工主檔查無姓名 {name}")
         return None
     if len(matches) > 1:
         problems.append(f"同名員工 {name}：{'、'.join(e.employee_id for e in matches)}，要寫明員工編號")
@@ -466,7 +466,7 @@ def _working_day(ctx: Context, day: date, problems: list) -> None:
         problems.append(str(error))
         return
     if reason:
-        problems.append(f"{day} 唔係工作日（{reason}），請假日要係公司行事曆工作日")
+        problems.append(f"{day} 不是工作日（{reason}），請假日必須為公司行事曆上的工作日")
 
 
 def _leave_on_file(ctx, emp_id: str, day: date) -> list[dict]:
@@ -495,18 +495,18 @@ def check(instr: dict, ctx: Context) -> tuple[list[str], list[str]]:
     warnings: list[str] = []
     kind = instr.get("type")
     if kind not in TYPES:
-        return [f"指令格式唔啱：唔識嘅類型 {kind!r}"], []
+        return [f"指令格式不正確：無法辨識的類型 {kind!r}"], []
     source = str(instr.get("source") or "")
     if not source.strip():
-        problems.append("冇原文出處")
+        problems.append("無原文出處")
     if instr.get("confidence") not in ("high", "medium", "low"):
-        problems.append("冇 AI 信心")
+        problems.append("無 AI 信心值")
     if instr.get("needs_human"):
-        problems.append(f"需要人手：{instr['needs_human']}")
+        problems.append(f"需人工處理：{instr['needs_human']}")
     places = int(ctx.config["rounding"]["decimal_places"])
     if kind in ("config_change", "close_instruction"):
         if not str(instr.get("description") or "").strip():
-            problems.append("冇內容")
+            problems.append("無內容")
         return problems, warnings
     new_hire = kind == "employee_change" and instr.get("change") == "new_hire"
     emp = None
@@ -523,13 +523,13 @@ def check(instr: dict, ctx: Context) -> tuple[list[str], list[str]]:
         day = _date(instr.get("date"), "請假", problems)
         leave_type = instr.get("leave_type")
         if leave_type not in ("personal", "sick"):
-            problems.append(f"假別唔啱（{leave_type!r}）：系統只計事假、病假，其他假要人手")
+            problems.append(f"假別不符（{leave_type!r}）：系統只計算事假、病假，其他假別需人工處理")
         days = _days(instr.get("days"), "請假", problems)
         if day:
-            _open(ctx, f"{day:%Y-%m}", "唔可以再入請假；請用假期更正", problems)
+            _open(ctx, f"{day:%Y-%m}", "不可再登錄請假，請改用請假更正", problems)
             _working_day(ctx, day, problems)
             if emp is not None and not employed_on(emp, day):
-                problems.append(f"{day} 唔喺員工 {emp.employee_id} 任職期間")
+                problems.append(f"{day} 不在員工 {emp.employee_id} 任職期間")
             if emp is not None and days is not None:
                 same_day = _leave_on_file(ctx, emp.employee_id, day)
                 for r in same_day:
@@ -546,22 +546,22 @@ def check(instr: dict, ctx: Context) -> tuple[list[str], list[str]]:
         code = instr.get("pay_item")
         item = items.get(code)
         if item is None:
-            problems.append(f"薪資項目 {code!r} 唔存在")
+            problems.append(f"薪資項目 {code!r} 不存在")
         elif not item.get("enabled"):
             problems.append(f"薪資項目 {code} 未啟用")
         elif item.get("input") != "payment_instruction":
-            problems.append(f"薪資項目 {code} 唔係付款指令項目")
+            problems.append(f"薪資項目 {code} 不是付款指令項目")
         amount = _money(instr.get("amount"), "金額", source, problems, places)
         offset = (ctx.config.get("outstanding_balance") or {}).get("offset_pay_item")
         if amount is not None and code == offset and amount > 0:
-            problems.append(f"{code}（扣回待扣餘額）金額要係負數")
+            problems.append(f"{code}（扣回待扣餘額）金額必須為負數")
         month = _month(instr.get("pay_month"), "付款", problems)
         if month:
-            _open(ctx, month, "請改喺之後月份付款", problems)
+            _open(ctx, month, "請改於之後月份付款", problems)
         if amount is not None and amount < 0 and item is not None and item.get("type") == "earning":
             # 勞基法第 22 條: wages recovered only with the employee's agreement, written in the email
             if not has_consent(source):
-                problems.append("扣回已發薪金要員工同意（勞基法第 22 條），原文冇寫明員工同意")
+                problems.append("扣回已發薪資須經員工同意（勞基法第 22 條），原文未寫明員工同意")
             relates_to = (instr.get("relates_to") or "").strip()
             try:
                 check_recovery(code, amount, CONSENT, relates_to, "earning", ctx.config, month, "扣回")
@@ -595,31 +595,31 @@ def check(instr: dict, ctx: Context) -> tuple[list[str], list[str]]:
                 problems.append(str(e))
         if month and emp is not None and amount is not None and item is not None:
             if emp.termination_date and month > f"{emp.termination_date:%Y-%m}":
-                warnings.append(f"{NOTE}{emp.employee_id} 已喺 {emp.termination_date} 離職，呢筆會當離職後付款")
+                warnings.append(f"{NOTE}{emp.employee_id} 已於 {emp.termination_date} 離職，此筆將視為離職後付款")
             for r in _csv_rows(ctx.data_dir / f"payments_{month}.csv"):
                 if r.get("employee_id") == emp.employee_id and r.get("pay_item") == code:
                     warnings.append(f"{DUPLICATE}：{month} 付款指令表已經有 {emp.employee_id} {code} {r.get('amount')}"
-                                    "（如果係更正，要人手刪舊行或者改金額，唔好兩筆都發）")
+                                    "（如為更正，請人工刪除舊列或修改金額，勿兩筆都發）")
     elif kind == "employee_change":
         _check_employee_change(instr, ctx, emp, source, problems, warnings, places)
     elif kind == "leave_correction":
         day = _date(instr.get("date"), "更正", problems)
         leave_type = instr.get("leave_type")
         if leave_type not in ("personal", "sick"):
-            problems.append(f"假別唔啱（{leave_type!r}）")
+            problems.append(f"假別不符（{leave_type!r}）")
         old = _days(instr.get("old_days"), "舊", problems, ("0", "0.5", "1"))
         new = _days(instr.get("new_days"), "新", problems, ("0", "0.5", "1"))
         if old is not None and new is not None and old == new:
-            problems.append("舊日數同新日數一樣，冇嘢要改")
+            problems.append("舊日數與新日數相同，無須更正")
         if ctx.open_month is None:
-            problems.append("未有入帳月份，冇嘢可以更正")
+            problems.append("尚無入帳月份，無可更正")
         if day:
             if f"{day:%Y-%m}" not in ctx.closed:
-                problems.append(f"{day} 嘅月份未入帳，直接用請假指令就得")
+                problems.append(f"{day} 的月份尚未入帳，直接使用請假指令即可")
             if new:
                 _working_day(ctx, day, problems)
             if emp is not None and not employed_on(emp, day):
-                problems.append(f"{day} 唔喺員工 {emp.employee_id} 任職期間")
+                problems.append(f"{day} 不在員工 {emp.employee_id} 任職期間")
             if emp is not None and leave_type in ("personal", "sick") and ctx.open_month:
                 for r in _csv_rows(ctx.data_dir / f"leave_adjustments_{ctx.open_month}.csv"):
                     if (r.get("employee_id"), r.get("leave_date"), r.get("leave_type")) == (
@@ -627,7 +627,7 @@ def check(instr: dict, ctx: Context) -> tuple[list[str], list[str]]:
                         problems.append(f"{ctx.open_month} 前期調整檔已經有 {emp.employee_id} {day} {leave_type}，要人手合併")
                 recorded = _recorded_leave_days(ctx, emp.employee_id, day, leave_type)
                 if old is not None and recorded != old:
-                    problems.append(f"紀錄上 {emp.employee_id} {day} {leave_type} 係 {recorded} 日，原文舊日數寫 {old} 日，要人手核對")
+                    problems.append(f"紀錄上 {emp.employee_id} {day} {leave_type} 為 {recorded} 日，原文舊日數寫 {old} 日，需人工核對")
     elif kind == "insured_wage":
         month = _month(instr.get("effective_month"), "生效", problems)
         if month:
@@ -641,7 +641,7 @@ def check(instr: dict, ctx: Context) -> tuple[list[str], list[str]]:
             if emp.hire_date > end:
                 problems.append(f"生效月份 {month} 早過到職日 {emp.hire_date}")
             if emp.termination_date and emp.termination_date < start:
-                problems.append(f"員工 {emp.employee_id} 已喺 {emp.termination_date} 離職")
+                problems.append(f"員工 {emp.employee_id} 已於 {emp.termination_date} 離職")
             for r in _csv_rows(ctx.data_dir / "insured_salary.csv"):
                 if r.get("employee_id") == emp.employee_id and r.get("effective_from") == f"{month}-01":
                     problems.append(f"投保薪資紀錄已經有 {emp.employee_id} {month}-01，要人手處理")
@@ -651,16 +651,16 @@ def check(instr: dict, ctx: Context) -> tuple[list[str], list[str]]:
     elif kind == "rehire":
         hire = _date(instr.get("hire_date"), "再入職", problems)
         if hire:
-            _open(ctx, f"{hire:%Y-%m}", "再入職日唔可以喺已入帳月份", problems)
+            _open(ctx, f"{hire:%Y-%m}", "再入職日不可落在已入帳月份", problems)
         if instr.get("monthly_salary") not in (None, ""):
             salary = _money(instr.get("monthly_salary"), "月薪", source, problems, places)
             if salary is not None and salary <= 0:
                 problems.append("月薪要大過 0")
         if emp is not None:
             if emp.termination_date is None:
-                problems.append(f"員工 {emp.employee_id} 仲在職，唔可以再入職")
+                problems.append(f"員工 {emp.employee_id} 仍在職，不可再入職")
             elif hire and hire <= emp.termination_date:
-                problems.append(f"再入職日 {hire} 要遲過上次離職日 {emp.termination_date}（任職期間唔可以重疊）")
+                problems.append(f"再入職日 {hire} 須晚於上次離職日 {emp.termination_date}（任職期間不可重疊）")
             if hire:
                 for r in _csv_rows(ctx.data_dir / "salary_changes.csv"):
                     if r.get("employee_id") != emp.employee_id:
@@ -668,10 +668,10 @@ def check(instr: dict, ctx: Context) -> tuple[list[str], list[str]]:
                     if _same_effective(r.get("effective_from"), hire) and instr.get("monthly_salary") not in (None, ""):
                         problems.append(f"調薪紀錄已經有 {emp.employee_id} {r.get('effective_from')}，要人手處理")
                     elif _effective_after(r.get("effective_from"), hire):
-                        warnings.append(f"調薪紀錄有 {emp.employee_id} {r.get('effective_from')} 喺再入職之後（離職前定落），"
-                                        "請確認仲啱唔啱")
+                        warnings.append(f"調薪紀錄有 {emp.employee_id} {r.get('effective_from')} 在再入職之後（離職前設定），"
+                                        "請確認是否仍適用")
             if hire and emp.termination_date and hire > emp.termination_date and rehire_within_three_months(emp, hire):
-                warnings.append(f"{NOTE}3 個月內再入職：批嘅時候要揀年資合併或分開（--seniority merge/separate）同寫原因")
+                warnings.append(f"{NOTE}3 個月內再入職：核准時須選擇年資合併或分開（--seniority merge/separate）並寫明原因")
     return problems, warnings
 
 
@@ -688,28 +688,28 @@ def _check_employee_change(instr, ctx, emp, source, problems, warnings, places):
 
     def account_ok():
         if not ACCOUNT_RE.match(str(instr.get("bank_account") or "").strip()):
-            problems.append(f"銀行帳號格式唔啱（{instr.get('bank_account')!r}，要 銀行3位-分行4位-帳號1至16位）")
+            problems.append(f"銀行帳號格式不正確（{instr.get('bank_account')!r}，應為 銀行3位-分行4位-帳號1至16位）")
 
     def cc_ok():
         cc = str(instr.get("cost_centre") or "").strip()
         if cc and allowed_cc is not None and cc not in allowed_cc:
-            problems.append(f"成本中心 {cc} 唔喺 gl.cost_centres（{'、'.join(allowed_cc)}）")
+            problems.append(f"成本中心 {cc} 不在 gl.cost_centres（{'、'.join(allowed_cc)}）")
 
     if change not in CHANGES:
-        problems.append(f"員工資料變動種類唔啱（{change!r}）")
+        problems.append(f"員工資料變動種類不正確（{change!r}）")
     elif change == "new_hire":
         name = str(instr.get("employee_name") or "").strip()
         if not name:
             problems.append("新人要有姓名")
         elif name.startswith(_UNSAFE_START):
-            problems.append(f"姓名 {name!r} 開頭係符號，要人手確認")
+            problems.append(f"姓名 {name!r} 開頭為符號，需人工確認")
         else:
             former = [e.employee_id for e in ctx.employees.values() if e.name == name]
             if former:
-                warnings.append(f"{DUPLICATE}：主檔已經有同名員工 {'、'.join(former)}；如果係舊員工返嚟，應該用再入職")
+                warnings.append(f"{DUPLICATE}：主檔已有同名員工 {'、'.join(former)}；如為舊員工回任，應使用再入職")
         hire = _date(instr.get("hire_date"), "到職", problems)
         if hire:
-            _open(ctx, f"{hire:%Y-%m}", "到職日唔可以喺已入帳月份", problems)
+            _open(ctx, f"{hire:%Y-%m}", "到職日不可落在已入帳月份", problems)
         salary = _money(instr.get("monthly_salary"), "月薪", source, problems, places)
         if salary is not None and salary <= 0:
             problems.append("月薪要大過 0")
@@ -721,24 +721,24 @@ def _check_employee_change(instr, ctx, emp, source, problems, warnings, places):
     elif change == "termination":
         leave = _date(instr.get("termination_date"), "離職", problems)
         if emp.termination_date is not None:
-            problems.append(f"員工 {emp.employee_id} 已經喺 {emp.termination_date} 離職")
+            problems.append(f"員工 {emp.employee_id} 已於 {emp.termination_date} 離職")
         elif leave and leave < emp.hire_date:
             problems.append(f"離職日 {leave} 早過到職日 {emp.hire_date}")
         elif leave:
             month = f"{leave:%Y-%m}"
             paid_after = [m for m in ctx.closed if m >= month]
             if paid_after:
-                warnings.append(f"離職日之後已經入帳 {'、'.join(paid_after)}：多發嘅薪金要人手用付款指令追回（保費會自動前期調整）")
+                warnings.append(f"離職日之後已經入帳 {'、'.join(paid_after)}：溢發薪資需人工以付款指令追回（保費會自動前期調整）")
             for m in _later_open_months(ctx, month):
                 for r in _csv_rows(ctx.data_dir / f"attendance_{m}.csv"):
                     if r.get("employee_id") == emp.employee_id and (r.get("leave_date") or "") > leave.isoformat():
-                        problems.append(f"出勤表 {m} 有 {emp.employee_id} {r.get('leave_date')} 請假，喺離職日之後，要人手刪")
+                        problems.append(f"出勤表 {m} 有 {emp.employee_id} {r.get('leave_date')} 請假，在離職日之後，需人工刪除")
                 for r in _csv_rows(ctx.data_dir / f"payments_{m}.csv"):
                     if r.get("employee_id") == emp.employee_id and m > month:
                         warnings.append(f"{m} 付款指令表有 {emp.employee_id} {r.get('pay_item')} {r.get('amount')}，會當離職後付款")
             for r in _csv_rows(ctx.data_dir / "salary_changes.csv"):
                 if r.get("employee_id") == emp.employee_id and (r.get("effective_from") or "") > leave.isoformat():
-                    warnings.append(f"調薪紀錄有 {emp.employee_id} {r.get('effective_from')} 喺離職日之後")
+                    warnings.append(f"調薪紀錄有 {emp.employee_id} {r.get('effective_from')} 在離職日之後")
     elif change == "salary":
         effective = _effective(instr, problems)
         salary = _money(instr.get("monthly_salary"), "月薪", source, problems, places)
@@ -747,7 +747,7 @@ def _check_employee_change(instr, ctx, emp, source, problems, warnings, places):
         if effective:
             _open(ctx, f"{effective:%Y-%m}", "調薪要由未入帳月份起生效（舊月份用補發）", problems)
             if emp.termination_date is not None and emp.termination_date < effective:
-                problems.append(f"員工 {emp.employee_id} 已喺 {emp.termination_date} 離職，唔可以調薪")
+                problems.append(f"員工 {emp.employee_id} 已於 {emp.termination_date} 離職，不可調薪")
             for r in _csv_rows(ctx.data_dir / "salary_changes.csv"):
                 if r.get("employee_id") == emp.employee_id and _same_effective(r.get("effective_from"), effective):
                     problems.append(f"調薪紀錄已經有 {emp.employee_id} {r.get('effective_from')}，要人手處理")
@@ -757,12 +757,12 @@ def _check_employee_change(instr, ctx, emp, source, problems, warnings, places):
                     problems.append(f"新月薪 {salary} 同現時月薪一樣")
                 elif salary < current:
                     warnings.append(f"減薪（{current} → {salary}）：要員工同意（勞基法），請確認")
-            warnings.append(f"{NOTE}調薪後投保薪資可能都要改：請睇定期檢討，或者叫客戶指示投保薪資")
+            warnings.append(f"{NOTE}調薪後投保薪資可能也需調整：請查看定期檢討，或請客戶指示投保薪資")
     elif change == "bank_account":
         account_ok()
     elif change == "cost_centre":
         if not str(instr.get("cost_centre") or "").strip():
-            problems.append("冇填成本中心")
+            problems.append("未填成本中心")
         cc_ok()
 
 

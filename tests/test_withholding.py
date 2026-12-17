@@ -301,7 +301,7 @@ def test_demo_register_and_report(tmp_path):
     # 567,058 before tax - 21,950 tax - 9,283 employee health insurance
     assert register["合計 Total"][NET] == "535825"
     r = report["E001"]
-    assert (r["按月薪資 Monthly Pay"], r["扣繳合計 Total Tax"], r["出糧日 Pay Date"], r["繳稅期限 Payment Deadline"]) == \
+    assert (r["按月薪資 Monthly Pay"], r["扣繳合計 Total Tax"], r["發薪日 Pay Date"], r["繳稅期限 Payment Deadline"]) == \
         ("52000", "2600", "2026-12-31", "2027-01-10")
     assert report["合計 Total"]["扣繳合計 Total Tax"] == "21950"
 

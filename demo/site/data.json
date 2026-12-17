@@ -4,7 +4,7 @@
   {
    "subject": "12 月薪資指令",
    "sent": "2026-12-18T09:30",
-   "email": "您好，12 月薪資請協助處理：\n\n1. 陳志明（E001）12 月發放年終獎金 30,000 元。\n2. 王怡君（E006）12/24 請事假一天。\n3. 張淑芬（E004）12/31 離職，原因：個人生涯規劃。\n4. 黃建宏（E003）11 月補發多發咗，12 月扣回 5,000 元（員工已同意）。\n5. 林雅婷（E002）11/20 病假一天，11 月漏報，請更正。\n6. 李冠廷（E005）12/28 加班 3 小時。\n7. 陳大文 12 月發績效獎金 8,000 元。\n8. 吳承恩（E007）12/29 請特休一天。\n\n謝謝！\n人資部 敬上\n",
+   "email": "您好，12 月薪資請協助處理：\n\n1. 陳志明（E001）12 月發放年終獎金 30,000 元。\n2. 王怡君（E006）12/24 請事假一天。\n3. 張淑芬（E004）12/31 離職，原因：個人生涯規劃。\n4. 黃建宏（E003）11 月補發金額溢發，12 月扣回 5,000 元（員工已同意）。\n5. 林雅婷（E002）11/20 病假一天，11 月漏報，請更正。\n6. 李冠廷（E005）12/28 加班 3 小時。\n7. 陳大文 12 月發績效獎金 8,000 元。\n8. 吳承恩（E007）12/29 請特休一天。\n\n謝謝！\n人資部 敬上\n",
    "checks": [
     {
      "description": "陳志明 12 月年終獎金",
@@ -35,7 +35,7 @@
     },
     {
      "description": "黃建宏扣回 11 月多發補發（員工已同意）",
-     "source": "黃建宏（E003）11 月補發多發咗，12 月扣回 5,000 元（員工已同意）。",
+     "source": "黃建宏（E003）11 月補發金額溢發，12 月扣回 5,000 元（員工已同意）。",
      "type": "payment",
      "ok": true,
      "problems": [],
@@ -57,10 +57,10 @@
      "type": "config_change",
      "ok": false,
      "problems": [
-      "需要人手：加班／津貼要人手輸入加班表或津貼表"
+      "需人工處理：加班／津貼須由人工輸入加班表或津貼表"
      ],
      "warnings": [],
-     "needs_human": "加班／津貼要人手輸入加班表或津貼表"
+     "needs_human": "加班／津貼須由人工輸入加班表或津貼表"
     },
     {
      "description": "陳大文 12 月績效獎金",
@@ -68,7 +68,7 @@
      "type": "payment",
      "ok": false,
      "problems": [
-      "姓名 陳大文 喺員工主檔搵唔到"
+      "員工主檔查無姓名 陳大文"
      ],
      "warnings": [],
      "needs_human": null
@@ -79,11 +79,11 @@
      "type": "leave",
      "ok": false,
      "problems": [
-      "需要人手：特休：系統只計事假、病假",
-      "假別唔啱（None）：系統只計事假、病假，其他假要人手"
+      "需人工處理：特休：系統只計算事假、病假",
+      "假別不符（None）：系統只計算事假、病假，其他假別需人工處理"
      ],
      "warnings": [],
-     "needs_human": "特休：系統只計事假、病假"
+     "needs_human": "特休：系統只計算事假、病假"
     }
    ]
   },
@@ -256,7 +256,7 @@
   }
  ],
  "register": {
-  "title": "示範客戶股份有限公司 薪資清冊 Payroll Register 2026-12　出糧日 Pay Date 2026-12-31",
+  "title": "示範客戶股份有限公司 薪資清冊 Payroll Register 2026-12　發薪日 Pay Date 2026-12-31",
   "bands": [
    "員工資料 Employee",
    "員工資料 Employee",
@@ -1170,7 +1170,7 @@
     635329
    ],
    [
-    "實發負數（轉待扣餘額，唔轉帳）Negative Net (outstanding balance)",
+    "實發負數（轉待扣餘額，不轉帳）Negative Net (outstanding balance)",
     0
    ],
    [
@@ -1187,7 +1187,7 @@
     "請假扣款 Leave Deductions",
     "應發合計 Gross Pay",
     "勞退自提（扣稅用）Voluntary Pension",
-    "負數項目／追回（唔減本月扣繳）Negative Items not Withheld",
+    "負數項目／追回（不減本月扣繳）Negative Items not Withheld",
     "負數經常性所得當 0 Negative Monthly Pay Treated as 0",
     "扣繳所得 Pay for Withholding"
    ],
@@ -1532,49 +1532,149 @@
    "account": "6111",
    "name": "薪資支出",
    "debit": 695492,
-   "credit": 16158
+   "credit": 0,
+   "items": [
+    "本薪",
+    "獎金",
+    "職務加給",
+    "伙食津貼（免稅）",
+    "加班費（免稅）",
+    "加班費（應稅）",
+    "伙食津貼（應稅）",
+    "交通津貼"
+   ],
+   "items_en": [
+    "Base Salary",
+    "Bonus",
+    "Duty Allowance",
+    "Meal Allowance (Tax-free)",
+    "Overtime Pay (Tax-free)",
+    "Overtime Pay (Taxable)",
+    "Meal Allowance (Taxable)",
+    "Transport Allowance"
+   ]
   },
   {
    "account": "6118",
    "name": "保險費",
    "debit": 70616,
-   "credit": 0
+   "credit": 0,
+   "items": [
+    "勞保（雇主）",
+    "就保（雇主）",
+    "職災保險（雇主）",
+    "工資墊償基金（雇主）",
+    "健保（雇主）"
+   ],
+   "items_en": [
+    "Labour insurance (employer)",
+    "Employment insurance (employer)",
+    "Occupational accident insurance (employer)",
+    "Wage arrears fund (employer)",
+    "Health insurance (employer)"
+   ]
   },
   {
    "account": "6119",
    "name": "退休金",
    "debit": 39273,
-   "credit": 0
+   "credit": 0,
+   "items": [
+    "勞退（雇主）"
+   ],
+   "items_en": [
+    "Labour pension (employer)"
+   ]
   },
   {
    "account": "2191",
    "name": "應付薪資",
    "debit": 0,
-   "credit": 635329
+   "credit": 635329,
+   "items": [
+    "實發薪資"
+   ],
+   "items_en": [
+    "Net pay"
+   ]
   },
   {
    "account": "2192",
    "name": "應付保險費",
    "debit": 0,
-   "credit": 70616
+   "credit": 70616,
+   "items": [
+    "勞保（雇主）",
+    "就保（雇主）",
+    "職災保險（雇主）",
+    "工資墊償基金（雇主）",
+    "健保（雇主）"
+   ],
+   "items_en": [
+    "Labour insurance (employer)",
+    "Employment insurance (employer)",
+    "Occupational accident insurance (employer)",
+    "Wage arrears fund (employer)",
+    "Health insurance (employer)"
+   ]
   },
   {
    "account": "2193",
    "name": "應付退休金",
    "debit": 0,
-   "credit": 39273
+   "credit": 39273,
+   "items": [
+    "勞退（雇主）"
+   ],
+   "items_en": [
+    "Labour pension (employer)"
+   ]
   },
   {
    "account": "2283",
    "name": "代扣款項",
    "debit": 0,
-   "credit": 21014
+   "credit": 21014,
+   "items": [
+    "勞保自付額",
+    "就保自付額",
+    "健保自付額"
+   ],
+   "items_en": [
+    "Labor Insurance (EE)",
+    "Employment Insurance (EE)",
+    "Health Insurance (EE)"
+   ]
   },
   {
    "account": "2284",
    "name": "代扣所得稅",
    "debit": 0,
-   "credit": 22991
+   "credit": 22991,
+   "items": [
+    "所得稅"
+   ],
+   "items_en": [
+    "Income Tax Withheld"
+   ]
+  },
+  {
+   "account": "6111",
+   "name": "薪資支出",
+   "debit": 0,
+   "credit": 16158,
+   "items": [
+    "病假扣款（半薪）",
+    "事假扣款",
+    "前期調整",
+    "補發"
+   ],
+   "items_en": [
+    "Sick Leave Deduction (Half Pay)",
+    "Personal Leave Deduction",
+    "Prior Period Adjustment",
+    "Back Pay"
+   ]
   }
  ],
  "versions": [
@@ -1583,24 +1683,24 @@
    "type": "試算",
    "action": "計薪",
    "net": "632943",
-   "at": "2026-12-16T06:39:15"
+   "at": "2026-12-17T02:43:46"
   },
   {
    "version": "2",
    "type": "試算",
    "action": "計薪",
    "net": "635329",
-   "at": "2026-12-16T06:39:15"
+   "at": "2026-12-17T02:43:46"
   },
   {
    "version": "3",
    "type": "入帳",
    "action": "計薪",
    "net": "635329",
-   "at": "2026-12-16T06:39:16"
+   "at": "2026-12-17T02:43:46"
   }
  ],
- "tests": "1059",
+ "tests": "1468",
  "files": [
   "bank_2026-12.txt",
   "bank_2026-12.xml",

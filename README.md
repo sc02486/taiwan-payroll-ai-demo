@@ -13,9 +13,9 @@
 
 See `demo/` for the video, the two-page overview (Chinese and English) and the sample register and payslips. `docs/decisions.md` records every special case, how it is handled and why. Not tax or legal advice.
 
-**中文。** 由客戶 email 到入帳嘅一個月薪資外判流程：AI 只負責抄錄指令；程式逐條核對，有問題就擋下並講原因；人批准先生效。
-所有金額由 Python 十進位計算（勞保、健保、勞退、扣繳、二代健保、津貼、加班費免稅額等），每次計薪留版本；
-入帳一次出薪資清冊（CSV／Excel／PDF）、中英文糧單（年度累計）、銀行轉帳檔同 GL 分錄。示範材料見 `demo/`，每個特別情況點處理見 `docs/decisions.md`。
+**中文。** 從客戶 email 到入帳的一個月薪資外判流程：AI 只負責抄錄指令；程式逐條核對，有問題即擋下並說明原因；經人工核准才生效。
+所有金額由 Python 十進位計算（勞保、健保、勞退、扣繳、二代健保、津貼、加班費免稅額等），每次計薪都保留版本；
+入帳一次產出薪資清冊（CSV／Excel／PDF）、中英文薪資單（含年度累計）、銀行轉帳檔與 GL 分錄。示範材料見 `demo/`，各特殊情況的處理方式見 `docs/decisions.md`。
 
 ## 開發紀錄 Development notes
 

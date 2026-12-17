@@ -51,7 +51,7 @@ LABELS = {
     "net": "實發（實際入帳）Net Pay Received",
     "prior_year_recovery": "追回以前年度工資 Earlier-year Wages Recovered",
 }
-OLD_SNAPSHOT_NOTE = ("{periods} 舊快照未記前期保費調整、扣回待扣餘額同負數項目，年度累計可能同實際有差 "
+OLD_SNAPSHOT_NOTE = ("{periods} 舊快照未記錄前期保費調整、扣回待扣餘額及負數項目，年度累計可能與實際有差異 "
                      "Old snapshot: some figures not recorded")
 
 
@@ -222,7 +222,7 @@ def payslip_year_to_date(ln, config: dict, paid_on: date, history: dict, closed:
         if m.period >= period:
             continue  # a later closed month does not count in an earlier month's trial
         if m.pay_date is None:
-            notes.append(f"{m.period} 舊快照冇出糧日，未計入年度累計 Old snapshot without pay date, not counted")
+            notes.append(f"{m.period} 舊快照無發薪日，未計入年度累計 Old snapshot without pay date, not counted")
             continue
         if m.pay_date.year != year:
             continue

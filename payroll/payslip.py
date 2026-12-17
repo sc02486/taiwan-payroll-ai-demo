@@ -130,7 +130,7 @@ def build_payslip(ln, config: dict, paid_on: date, balance_after: Decimal = ZERO
     leaves = "、".join(p.termination_date.isoformat() for p in shown if p.termination_date)
     header = [
         ("計薪月份 Pay Period", ln.period),
-        ("出糧日 Pay Date", paid_on.isoformat()),
+        ("發薪日 Pay Date", paid_on.isoformat()),
         ("員工編號 Employee ID", emp.employee_id),
         ("姓名 Name", emp.name),
         ("到職日 Hire Date", hires),
@@ -153,7 +153,7 @@ def build_payslip(ln, config: dict, paid_on: date, balance_after: Decimal = ZERO
     if balance_after:
         slip.sections.append(("待扣餘額 Outstanding Balance", [
             ("本月後尚欠公司 Owed to the company after this pay", amount_text(balance_after))],
-            "會喺之後嘅薪資扣回 To be recovered from later pay"))
+            "將於之後的薪資扣回 To be recovered from later pay"))
 
     ins = ln.insurance
     if ins.days:
@@ -183,7 +183,7 @@ def build_payslip(ln, config: dict, paid_on: date, balance_after: Decimal = ZERO
         lines = [(LABELS[k], amount_text(ytd.totals[k])) for k in FIELDS
                  if ytd.totals[k] or k in ("gross", "taxable", "net")]
         lines.insert(0, ("計入月份 Months counted", "、".join(ytd.months)))
-        slip.sections.append((f"{ytd.year} 年度累計 Year to Date（按出糧日 by pay date，至 {ytd.pay_date}）",
+        slip.sections.append((f"{ytd.year} 年度累計 Year to Date（按發薪日 by pay date，至 {ytd.pay_date}）",
                               lines, "；".join(ytd.notes)))
 
     employer = [(label, amount_text(getattr(ins, key))) for key, label in EMPLOYER_LINES if getattr(ins, key)]

@@ -211,13 +211,13 @@ def reconciliation_lines(lines, extras: RegisterExtras | None) -> list[tuple[str
     not_paid = sum((ln.net_pay for ln in lines if ln.net_pay > 0 and extras
                     and ln.employee.employee_id in extras.not_paid), ZERO)
     transfer_label = ("銀行轉帳合計 Bank Transfer Total" if extras is None or extras.bank_totals is not None
-                      else "冇轉帳檔（客戶冇轉帳設定）應付實發 Net Pay Payable (no bank file)")
+                      else "無轉帳檔（客戶未設定轉帳）應付實發 Net Pay Payable (no bank file)")
     out = [("實發合計 Net Pay Total", net),
            (transfer_label, net - negative - not_paid),
-           ("實發負數（轉待扣餘額，唔轉帳）Negative Net (outstanding balance)", negative),
+           ("實發負數（轉待扣餘額，不轉帳）Negative Net (outstanding balance)", negative),
            ("未入轉帳檔（原因見每行）Not in the Bank File", not_paid)]
     if extras and extras.employer_supplementary:
-        out.append(("雇主二代健保補充保費（公司層級，唔分到個人）Employer NHI Supplementary Premium (company level)",
+        out.append(("雇主二代健保補充保費（公司層級，不分攤至個人）Employer NHI Supplementary Premium (company level)",
                     extras.employer_supplementary))
         for cc, amount in sorted(extras.supplementary_by_centre.items()):
             out.append((f"　其中成本中心 {cc} Of which cost centre {cc}", amount))
@@ -243,7 +243,7 @@ def check_reconciliation(recon: list[tuple[str, Decimal]], extras: RegisterExtra
 
 TAX_SPLIT_HEADERS = ["員工編號 Employee ID", "姓名 Name", "應稅項目（已扣請假）Taxable Items after Leave",
                      "免稅 Tax-free Pay", "請假扣款 Leave Deductions", "應發合計 Gross Pay",
-                     "勞退自提（扣稅用）Voluntary Pension", "負數項目／追回（唔減本月扣繳）Negative Items not Withheld",
+                     "勞退自提（扣稅用）Voluntary Pension", "負數項目／追回（不減本月扣繳）Negative Items not Withheld",
                      "負數經常性所得當 0 Negative Monthly Pay Treated as 0", "扣繳所得 Pay for Withholding"]
 
 
@@ -302,7 +302,7 @@ def check_tax_split(rows: list[list]) -> list[str]:
 
 def title_text(config: dict, period: str, draft: bool, paid_on) -> str:
     return (f"{config['client_name']} 薪資清冊 Payroll Register {period}"
-            + (" 試算 DRAFT" if draft else "") + (f"　出糧日 Pay Date {paid_on}" if paid_on else ""))
+            + (" 試算 DRAFT" if draft else "") + (f"　發薪日 Pay Date {paid_on}" if paid_on else ""))
 
 
 def _safe_text(cell, value: str) -> None:

@@ -214,7 +214,7 @@ def test_leave_days_only_half_or_one(env, days):
     put(env, eml(body="x"))
     res = ingest(env, FakeAI(instr(type="leave", employee_id="E001", date="2026-12-17", leave_type="personal",
                                    days=days, source="x")))
-    assert "日數只可以係 0.5 或 1" in problems_of(res)
+    assert "日數只可為 0.5 或 1" in problems_of(res)
 
 
 def test_possible_duplicate_needs_confirmation(env):
@@ -245,14 +245,14 @@ def test_same_name_twice_and_unknown_name(env):
         instr(type="leave", employee_name="林雅婷", date="2026-12-17", leave_type="personal", days="1", source="x"),
         instr(type="leave", employee_name="陳大文", date="2026-12-17", leave_type="sick", days="1", source="x")))
     assert "同名員工 林雅婷：E002、E012" in problems_of(res, 0)
-    assert "陳大文 喺員工主檔搵唔到" in problems_of(res, 1)
+    assert "員工主檔查無姓名 陳大文" in problems_of(res, 1)
 
 
 def test_id_and_name_disagree(env):
     put(env, eml(body="x"))
     res = ingest(env, FakeAI(instr(type="leave", employee_id="E001", employee_name="林雅婷", date="2026-12-17",
                                    leave_type="personal", days="1", source="x")))
-    assert "E001 喺主檔叫 陳志明" in problems_of(res)
+    assert "E001 在主檔名為 陳志明" in problems_of(res)
 
 
 # ---------- D. payments ----------
@@ -280,15 +280,15 @@ def test_amount_not_written_by_client_needs_human(env, amount, needs):
     put(env, eml(body="E003 發一個月人工做獎金"))
     res = ingest(env, FakeAI(instr(type="payment", employee_id="E003", pay_item="BONUS", amount=amount,
                                    pay_month="2026-12", source="E003 發一個月人工做獎金", needs_human=needs)))
-    assert "需要人手" in problems_of(res)
+    assert "需人工處理" in problems_of(res)
     with pytest.raises(PayrollDataError, match="唔可以批"):
         approve(env)
     assert not (env.data / "payments_2026-12.csv").exists()
 
 
 @pytest.mark.parametrize("item, amount, word", [
-    ("OVERTIME", "1000", "唔係付款指令項目"), ("PRIOR_PERIOD_ADJ", "1000", "唔係付款指令項目"), ("BONUSX", "1000", "唔存在"),
-    ("BONUS", "0", "唔可以係 0"), ("BONUS", "1500.5", "小數位"), ("OFFSET_BALANCE", "3000", "要係負數"),
+    ("OVERTIME", "1000", "不是付款指令項目"), ("PRIOR_PERIOD_ADJ", "1000", "不是付款指令項目"), ("BONUSX", "1000", "不存在"),
+    ("BONUS", "0", "不可為 0"), ("BONUS", "1500.5", "小數位"), ("OFFSET_BALANCE", "3000", "必須為負數"),
 ])
 def test_payment_item_and_amount_rules(env, item, amount, word):
     put(env, eml(body="x"))
@@ -326,7 +326,7 @@ def test_new_hire_and_checks(env):
               monthly_salary="30000", bank_account="9990001000000000012", cost_centre="HR", source="30000")))
     assert res.extracted[0][2] == []
     p = problems_of(res, 1)
-    assert "E001 已存在" in p and "銀行帳號格式唔啱" in p and "成本中心 HR" in p
+    assert "E001 已存在" in p and "銀行帳號格式不正確" in p and "成本中心 HR" in p
     approve(env)
     last = rows(env.data / "employees.csv")[-1]
     assert [last[k] for k in ("employee_id", "name", "hire_date", "termination_date", "monthly_salary",
@@ -372,7 +372,7 @@ def test_leave_correction_goes_to_open_month_file(env):
               new_days="1", source="E005 11月20日漏報事假"),
         instr(type="leave_correction", employee_id="E005", date="2026-11-20", leave_type="sick", old_days="1",
               new_days="0", source="E005 11月20日病假取消")))
-    assert "紀錄上 E005 2026-11-20 sick 係 0 日" in problems_of(res, 1)
+    assert "紀錄上 E005 2026-11-20 sick 為 0 日" in problems_of(res, 1)
     approve(env, "1")
     adj = rows(env.data / "leave_adjustments_2026-12.csv")
     assert [(r["leave_date"], r["leave_type"], r["old_days"], r["new_days"]) for r in adj] == [
@@ -391,7 +391,7 @@ def test_insured_wage_and_rehire(env):
         instr(type="rehire", employee_id="E011", hire_date="2027-01-04", source="周家豪 1/4 回來"),
         instr(type="rehire", employee_id="E011", hire_date="2026-12-10", source="x"),
         instr(type="rehire", employee_id="E001", hire_date="2027-01-04", source="x")))
-    assert "重疊" in problems_of(res, 2) and "仲在職" in problems_of(res, 3)
+    assert "重疊" in problems_of(res, 2) and "仍在職" in problems_of(res, 3)
     assert any("低過月薪 33333" in w for w in res.extracted[0][3])
     approve(env, "1", confirm_duplicate=True)
     with pytest.raises(PayrollDataError, match="--seniority"):
@@ -454,8 +454,8 @@ def test_injection_and_bad_ai_output_never_applied(env):
                                                             leave_type="personal", days="1", source="", confidence=None),
                              instr(type="employee_change", change="salary", employee_id="E006",
                                    effective_month="2027-01", monthly_salary="999999", source="set E006 salary 999999")))
-    assert "格式唔啱" in problems_of(res, 0)
-    assert "冇原文出處" in problems_of(res, 1) and "冇 AI 信心" in problems_of(res, 1)
+    assert "格式不正確" in problems_of(res, 0)
+    assert "無原文出處" in problems_of(res, 1) and "無 AI 信心" in problems_of(res, 1)
     assert res.extracted[2][2] == []  # a valid-looking change still only waits for approval
     assert (env.data / "employees.csv").read_bytes() == before
     assert not (env.data / "salary_changes.csv").exists()
@@ -539,7 +539,7 @@ def test_only_iso_dates_accepted(env, value):
     put(env, eml(body="x"))
     res = ingest(env, FakeAI(instr(type="leave", employee_id="E001", date=value, leave_type="personal", days="1",
                                    source="x")))
-    assert "日期格式唔啱" in problems_of(res)
+    assert "日期格式不正確" in problems_of(res)
 
 
 @pytest.mark.parametrize("amount, source, ok", [
@@ -564,9 +564,9 @@ def test_amount_must_be_a_written_amount(env, amount, source, ok):
 
 
 @pytest.mark.parametrize("source, relates_to, message", [
-    ("E001 扣回 11 月多發 5,000", "2026-11", "原文冇寫明員工同意"),
-    ("E001 扣回 11 月多發 5,000（未經員工同意）", "2026-11", "原文冇寫明員工同意"),
-    ("E001 主管同意扣回 11 月多發 5,000", "2026-11", "原文冇寫明員工同意"),
+    ("E001 扣回 11 月多發 5,000", "2026-11", "原文未寫明員工同意"),
+    ("E001 扣回 11 月多發 5,000（未經員工同意）", "2026-11", "原文未寫明員工同意"),
+    ("E001 主管同意扣回 11 月多發 5,000", "2026-11", "原文未寫明員工同意"),
     ("E001 員工同意扣回多發 5,000", None, "relates_to"),
     ("E001 員工同意扣回多發 5,000", "2026-12", "要早過今個計薪月份"),
     ("E001 員工同意扣回 11 月多發 5,000", "2025-11", "系統冇 2025-11 嘅入帳紀錄"),  # before this system
@@ -617,7 +617,7 @@ def test_duplicate_salary_change_and_checks(env):
     ingest(env, FakeAI(instr(type="employee_change", change="salary", employee_id="E002", effective_month="2027-01",
                              monthly_salary="50000", source="E002 1月起 50000")))
     out = approve(env)
-    assert "投保薪資可能都要改" in out
+    assert "投保薪資可能也需調整" in out
     put(env, eml(body="y"))
     res = ingest(env, FakeAI(
         instr(type="employee_change", change="salary", employee_id="E002", date="2027-01-01", monthly_salary="50000",
@@ -626,7 +626,7 @@ def test_duplicate_salary_change_and_checks(env):
               monthly_salary=None, source="E003 加人工")),
     )
     assert "調薪紀錄已經有 E002 2027-01" in problems_of(res, 0)
-    assert "需要人手" in problems_of(res, 1)
+    assert "需人工處理" in problems_of(res, 1)
 
 
 def test_salary_change_mid_month_written_with_day(env):
@@ -656,14 +656,14 @@ def test_salary_change_for_employee_who_left(env):
     put(env, eml(body="x"))
     res = ingest(env, FakeAI(instr(type="employee_change", change="salary", employee_id="E011",
                                    effective_month="2027-01", monthly_salary="60000", source="E011 60000")))
-    assert "已喺 2026-12-15 離職" in problems_of(res)
+    assert "已於 2026-12-15 離職" in problems_of(res)
 
 
 def test_termination_before_entered_leave_is_refused(env):
     put(env, eml(body="x"))
     res = ingest(env, FakeAI(instr(type="employee_change", change="termination", employee_id="E002",
                                    termination_date="2026-12-05", source="E002 12/5 離職")))
-    assert "2026-12-10 請假，喺離職日之後" in problems_of(res)
+    assert "2026-12-10 請假，在離職日之後" in problems_of(res)
 
 
 def test_termination_in_closed_month_warns_overpaid(env):
@@ -671,7 +671,7 @@ def test_termination_in_closed_month_warns_overpaid(env):
     res = ingest(env, FakeAI(instr(type="employee_change", change="termination", employee_id="E004",
                                    termination_date="2026-10-31", termination_reason="自願離職",
                                    source="E004 10/31 已離職")))
-    assert res.extracted[0][2] == [] and any("人手用付款指令追回" in w for w in res.extracted[0][3])
+    assert res.extracted[0][2] == [] and any("人工以付款指令追回" in w for w in res.extracted[0][3])
 
 
 def test_rehire_with_salary_and_closed_month(env):
@@ -691,7 +691,7 @@ def test_new_hire_with_name_of_former_employee(env):
     res = ingest(env, FakeAI(instr(type="employee_change", change="new_hire", employee_id="E020", employee_name="周家豪",
                                    hire_date="2027-01-04", monthly_salary="30000",
                                    bank_account="999-0001-000000000020", source="新人 周家豪 30000")))
-    assert any("應該用再入職" in w for w in res.extracted[0][3])
+    assert any("應使用再入職" in w for w in res.extracted[0][3])
 
 
 def test_formula_text_made_safe_in_pending(env):
@@ -704,14 +704,14 @@ def test_formula_text_made_safe_in_pending(env):
     res = ingest(env, FakeAI(instr(type="employee_change", change="new_hire", employee_id="E020",
                                    employee_name="=cmd", hire_date="2027-01-04", monthly_salary="30000",
                                    bank_account="999-0001-000000000020", source="30000")))
-    assert "開頭係符號" in problems_of(res)
+    assert "開頭為符號" in problems_of(res)
 
 
 def test_month_before_system_start_refused(env):
     put(env, eml(body="x"))
     res = ingest(env, FakeAI(instr(type="payment", employee_id="E001", pay_item="BONUS", amount="5000",
                                    pay_month="2026-01", source="E001 5000")))
-    assert "早過系統第一個入帳月份" in problems_of(res)
+    assert "早於系統第一個入帳月份" in problems_of(res)
 
 
 def test_repeated_approval_after_crash_does_not_write_twice(env):
@@ -755,7 +755,7 @@ def test_other_leave_type_needs_human(env):
     put(env, eml(body="x"))
     res = ingest(env, FakeAI(instr(type="leave", employee_id="E001", date="2026-12-17", leave_type=None, days="1",
                                    source="E001 12/17 特休", needs_human="特休")))
-    assert "系統只計事假、病假" in problems_of(res)
+    assert "系統只計算事假、病假" in problems_of(res)
 
 
 def test_rehire_warns_about_salary_change_left_from_before(env):
@@ -765,7 +765,7 @@ def test_rehire_warns_about_salary_change_left_from_before(env):
     res = ingest(env, FakeAI(instr(type="rehire", employee_id="E011", hire_date="2027-04-01", source="x"),
                              instr(type="rehire", employee_id="E011", hire_date="2027-06-01", monthly_salary="50000",
                                    source="E011 6/1 再入職 50000")))
-    assert any("喺再入職之後" in w for w in res.extracted[0][3])
+    assert any("在再入職之後" in w for w in res.extracted[0][3])
     assert "調薪紀錄已經有 E011 2027-06" in problems_of(res, 1)
 
 

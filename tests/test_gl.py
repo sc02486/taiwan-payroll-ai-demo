@@ -92,6 +92,22 @@ def test_leave_deduction_reduces_expense_per_cost_centre():
                  ("6111", "SALES", "C"): 750, ("2191", "", "C"): 72250}
 
 
+def test_each_line_says_what_it_is_made_of(tmp_path):
+    # a credit to salary expense is leave deducted, not an error: its description says so
+    lines = [pay("E001", "ADM", leave=(2000, 500, 0), ins=ins(ee_labor=600, er_labor=2100, er_pension=1800), tax=300),
+             pay("E002", "ADM", base=45000, earnings={"BONUS": 5000})]
+    items = {(j.account, j.cost_centre, "D" if j.debit else "C"): j.items for j in build_journal(lines, CONFIG, None)}
+    assert items[("6111", "ADM", "D")] == ("本薪", "獎金")
+    assert items[("6111", "ADM", "C")] == ("事假扣款", "病假扣款（半薪）")
+    assert items[("6118", "ADM", "D")] == ("勞保（雇主）",) and items[("6119", "ADM", "D")] == ("勞退（雇主）",)
+    assert items[("2191", "", "C")] == ("實發薪資",) and items[("2283", "", "C")] == ("勞保自付額",)
+    path, _ = write_gl(tmp_path, "2026-11", build_journal(lines, CONFIG, None), CONFIG, "試算")
+    rows = list(csv.reader(path.read_text(encoding="utf-8-sig").splitlines()))
+    credit_6111 = [r for r in rows if r[2:3] == ["6111"] and r[6]]
+    assert credit_6111 == [["2026-11-30", "DEMO001-2026-11", "6111", "薪資支出", "ADM", "", "2500",
+                            "2026-11 薪資：事假扣款、病假扣款（半薪）"]]
+
+
 def test_negative_earning_flips_to_credit():
     j = journal([pay("E001", "ADM", prior=-1000)])
     assert j == {("6111", "ADM", "D"): 30000, ("6111", "ADM", "C"): 1000, ("2191", "", "C"): 29000}
@@ -199,7 +215,7 @@ def test_file_columns_label_and_no_personal_data(tmp_path):
     assert rows[0] == ["GL 分錄 2026-11（試算）"] and rows[-1] == ["（試算）"]
     assert rows[1] == ["日期 Date", "分錄號 Journal ID", "科目代碼 Account", "科目名稱 Account Name",
                        "成本中心 Cost Centre", "借方 Debit", "貸方 Credit", "摘要 Description"]
-    assert rows[2][:2] == ["2026-11-30", "DEMO001-2026-11"] and rows[2][-1] == "2026-11 薪資"
+    assert rows[2][:2] == ["2026-11-30", "DEMO001-2026-11"] and rows[2][-1] == "2026-11 薪資：本薪"
     assert rows[-2][0] == "合計 Total" and rows[-2][5] == rows[-2][6] == str(total) == "75000"
     for secret in ("E001", "E002", "員工", "999-0001"):
         assert secret not in text

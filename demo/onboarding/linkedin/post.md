@@ -1,4 +1,4 @@
-# LinkedIn post draft, onboarding / LinkedIn 帖文草稿（入職）
+# LinkedIn post draft, onboarding / LinkedIn 貼文草稿（入職）
 
 ## 繁中
 
@@ -9,9 +9,9 @@
 ・規則（一般程式）逐項核對：缺漏、矛盾、重複、最低工資、法定投保期限、隱藏指令
 ・人在單一頁面批准、修改或拒絕；用人主管不能批自己的新人，薪資要由另一人批核
 ・批准後，一個入職事件同時供人事系統、合約範本、薪資指令和通知使用，不必重複輸入
-・408 個入職測試，連同薪資共 1466 個測試全部通過；每一步都有審計紀錄
+・408 個入職測試，連同薪資共 1468 個測試全部通過；每一步都有審計紀錄
 
-還有不少未處理的情況（例如兼職、調職、香港和新加坡），歡迎做人事和薪資的朋友指教。
+歡迎做人事和薪資的朋友指教。
 
 [互動示範連結]
 
@@ -26,9 +26,9 @@ I built an onboarding demo on real code (all data fictional):
 • Rules (plain code) check gaps, conflicts, duplicates, minimum wage, statutory enrolment deadlines and hidden instructions
 • A person approves, edits or rejects on one page. Managers can't approve their own hires, and payroll needs a second person
 • One approved hire event feeds the HR record, the contract template, the payroll instruction and the notices. Nothing is typed twice
-• 408 onboarding tests, 1466 in total with payroll, all passing; every step is in the audit log
+• 408 onboarding tests, 1468 in total with payroll, all passing; every step is in the audit log
 
-Plenty of cases are still on the list (part-time, transfers, Hong Kong and Singapore). Feedback from HR and payroll people very welcome.
+Feedback from HR and payroll people very welcome.
 
 [interactive demo link]
 

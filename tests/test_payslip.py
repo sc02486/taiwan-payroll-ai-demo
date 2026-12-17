@@ -107,7 +107,7 @@ def test_header_e002(demo):
     t = text(demo, "E002")
     assert "示範客戶股份有限公司" in t and "工資明細 Payslip 2026-12" in t
     assert value(t, "計薪月份 Pay Period") == "2026-12"
-    assert value(t, "出糧日 Pay Date") == "2026-12-31"
+    assert value(t, "發薪日 Pay Date") == "2026-12-31"
     assert value(t, "員工編號 Employee ID") == "E002"
     assert value(t, "姓名 Name") == "林雅婷"
     assert value(t, "到職日 Hire Date") == "2020-07-15"
@@ -321,7 +321,7 @@ def test_pay_date_moved_before_holiday(tmp_path):
     c["withholding"]["pay_date"]["day"] = 25
     path.write_text(json.dumps(c, ensure_ascii=False, indent=2), encoding="utf-8")
     t = text(run(tmp_path, config=path), "E002")
-    assert value(t, "出糧日 Pay Date") == "2026-12-24"
+    assert value(t, "發薪日 Pay Date") == "2026-12-24"
     assert "2026-12-25" not in t
 
 

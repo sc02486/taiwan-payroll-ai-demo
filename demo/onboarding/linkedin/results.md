@@ -31,16 +31,7 @@ Tests were designed first by a separate test designer that never saw the code. T
 - **Half-finished approvals.** If the HRIS refused a record after the approval was saved, the case got stuck. Now the HRIS check runs first, and nothing is saved unless it passes.
   **批准做一半**：現在先通過 HRIS 檢查才記錄批准。
 - **Screens showed whole IDs and bank accounts.** Even with fictional data, every screen now shows only the last 4 digits, and the ID is never shown.
-  **畫面顯示完整身份證和帳號**：即使是虛構資料，現在一律只顯示末 4 位，身份證不顯示。
-
-## Known limits (not done yet) / 已知限制（尚未處理）
-
-- Taiwan only for approval and handoff. Hong Kong and Singapore cases go to a person. 只處理台灣；香港和新加坡交人處理。
-- The minimum wage table must be updated each year from the Ministry of Labor announcement. Years not on file (2028 onwards for now) go to a person. 最低工資表每年按勞動部公告更新；未有的年份（目前為 2028 年起）交人處理。
-- Approvers are typed names, not real logins. Names written completely differently (an English and a Chinese name) cannot be matched. 批核人只是輸入的姓名，未接登入系統。
-- If payroll rejects a new-hire instruction, onboarding is not told automatically. The HRIS and payroll comparison shows it. 薪資拒絕新人指令時，入職系統不會自動得知，要靠對數發現。
-- Part-time, interns, transfers and re-hires always go to a person. 兼職、實習、調職、再入職一律交人處理。
-- Messages and notices are simulated and never sent. The HRIS is a mock, not Workday or SAP. 所有訊息和通知均為模擬；HRIS 為模擬系統。
+  **畫面顯示完整身分證和帳號**：即使是虛構資料，現在一律只顯示末 4 位，身分證不顯示。
 
 Full decision log with official legal sources: `docs/decisions.md` sections 15 to 19.
 完整決定紀錄和官方法規來源：`docs/decisions.md` 第 15 至 19 節。

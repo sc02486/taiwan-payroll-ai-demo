@@ -287,7 +287,7 @@ def test_ytd_open_month_and_old_snapshot_notes(zconfig):
     history = {"T01": [month("2026-10", None, net=100)]}
     y = payslip_year_to_date(ln, zconfig, date(2026, 12, 31), history, ["2026-09", "2026-10"])
     text = "；".join(y.notes)
-    assert "2026-10 舊快照冇出糧日" in text
+    assert "2026-10 舊快照無發薪日" in text
     assert "2026-11 未入帳" in text
     assert "年度累計由 2026-09 起" in text
 
@@ -398,7 +398,7 @@ def test_reconciliation_without_bank_file_and_against_bank_totals(tmp_path, zcon
     lines = lines_for(zconfig, emp(), emp("T02", "李二", 45800, "SALES"))
     net = sum(ln.net_pay for ln in lines)
     labels = [l for l, _ in reconciliation_lines(lines, RegisterExtras(bank_totals=None))]
-    assert any(l.startswith("冇轉帳檔") for l in labels) and not any(l.startswith("銀行轉帳合計") for l in labels)
+    assert any(l.startswith("無轉帳檔") for l in labels) and not any(l.startswith("銀行轉帳合計") for l in labels)
     ok = RegisterExtras(bank_totals={"csv": net})
     write_register_xlsx(lines, tmp_path / "ok.xlsx", zconfig, "2026-11", True, None, ok)
     with pytest.raises(PayrollDataError, match="轉帳檔控制總額"):
@@ -423,7 +423,7 @@ def test_ytd_values_saved_in_snapshot_and_old_snapshot_noted(tmp_path, zconfig):
     old = {"T01": [MonthRow("2026-10", date(2026, 10, 30), {k: D(0) for k in FIELDS}, old=True)]}
     y = payslip_year_to_date(calculate_employee(emp(), "2026-12", zconfig), zconfig, date(2026, 12, 31), old,
                              ["2026-10", "2026-11"])
-    assert any("2026-10 舊快照未記前期保費調整" in n for n in y.notes)
+    assert any("2026-10 舊快照未記錄前期保費調整" in n for n in y.notes)
 
 
 def test_ytd_open_month_of_previous_december_with_pay_next_month(zconfig):
@@ -456,7 +456,7 @@ def test_register_reconciliation_matches_bank_and_gl(runs):
     assert net == D([r for r in csv_rows(out / "payroll_register_2026-12.csv")
                      if r["員工編號 Employee ID"] == "合計 Total"][0]["實發金額 Net Pay"])
     bank = recon["銀行轉帳合計 Bank Transfer Total"]
-    assert bank + recon["實發負數（轉待扣餘額，唔轉帳）Negative Net (outstanding balance)"] \
+    assert bank + recon["實發負數（轉待扣餘額，不轉帳）Negative Net (outstanding balance)"] \
         + recon["未入轉帳檔（原因見每行）Not in the Bank File"] == net
     gl = csv_rows(out / "gl_journal_2026-12.csv")
     supp = [k for k in recon if k.startswith("雇主二代健保補充保費")]
@@ -478,8 +478,8 @@ def test_register_shows_negative_net_reason_and_employer_supplementary(tmp_path,
     rows = {r["員工編號 Employee ID"]: r for r in sheet_rows(path)[2]}
     assert rows["T02"]["未轉帳原因 Not Transferred"] == NEGATIVE_REASON
     recon = dict(recon_rows(path))
-    assert recon["實發負數（轉待扣餘額，唔轉帳）Negative Net (outstanding balance)"] == -2000
-    assert recon["雇主二代健保補充保費（公司層級，唔分到個人）Employer NHI Supplementary Premium (company level)"] == 2110
+    assert recon["實發負數（轉待扣餘額，不轉帳）Negative Net (outstanding balance)"] == -2000
+    assert recon["雇主二代健保補充保費（公司層級，不分攤至個人）Employer NHI Supplementary Premium (company level)"] == 2110
     bad = RegisterExtras(D(2110), {"ADM": D(1000)}, {})
     with pytest.raises(PayrollDataError, match="分攤加總"):
         write_register_xlsx(lines, tmp_path / "x.xlsx", zconfig, "2026-11", True, None, bad)
